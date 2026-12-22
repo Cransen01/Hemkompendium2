@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hemkompendium-cache-v1';
+const CACHE_NAME = 'hemkompendium-cache-v2';
 const PRECACHE_URLS = [
   './',
   './index.html',
@@ -15,7 +15,7 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     caches
       .open(CACHE_NAME)
-      .then((cache) => cache.addAll(PRECACHE_URLS))
+      .then((cache) => Promise.allSettled(PRECACHE_URLS.map((url) => cache.add(url))))
       .then(() => self.skipWaiting()),
   );
 });
@@ -46,7 +46,7 @@ self.addEventListener('fetch', (event) => {
 
   if (isNavigation || isDataJson) {
     event.respondWith(
-      fetch(request)
+      fetch(request, isDataJson ? {cache: 'no-store'} : undefined)
         .then((response) => {
           if (response && response.ok) {
             const copy = response.clone();
@@ -76,6 +76,16 @@ self.addEventListener('fetch', (event) => {
         }
         return response;
       });
+    }),
+  );
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  event.waitUntil(
+    clients.matchAll({type: 'window', includeUncontrolled: true}).then((list) => {
+      if (list.length > 0) return list[0].focus();
+      return clients.openWindow('./');
     }),
   );
 });
