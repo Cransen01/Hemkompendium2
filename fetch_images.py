@@ -8,8 +8,8 @@ import requests
 from bs4 import BeautifulSoup
 from PIL import Image
 
-DATA_PATH = "data.json"
-IMG_DIR = "images"
+DATA_PATH = "public/data.json"
+IMG_DIR = "public/images"
 MAX_SIZE = 240
 HEADERS = {
     "User-Agent": (
