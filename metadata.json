@@ -1,0 +1,6 @@
+{
+  "name": "Hemkompendium",
+  "description": "Personligt underhålls- och prylkompendium för hemmet med intervallscheman, skötselguider, JSON-backup och kalenderexport (.ics).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
