@@ -3,6 +3,7 @@ import {Check, ExternalLink, Pencil, Plus, Search, Trash2, X} from 'lucide-react
 import type {ShoppingItem, ShoppingPriority} from '../types';
 import {
   SHOPPING_PRIORITIES,
+  displayShoppingPrice,
   formatPrice,
   getPriorityMeta,
   sanitizeExternalUrl,
@@ -103,15 +104,20 @@ export function ShoppingView({
       });
   }, [shopping, query, priorityFilter, roomFilter, tagFilter, showBought, isLatexTagActive]);
 
-  const unboughtTotal = useMemo(() => {
-    let sum = 0;
-    let hasPrice = false;
+  const totals = useMemo(() => {
+    let sumSek = 0;
+    let hasSek = false;
+    let otherCurrencyCount = 0;
     for (const s of filtered) {
-      if (s.bought || s.price === null) continue;
-      hasPrice = true;
-      sum += s.price * Math.max(1, s.qty || 1);
+      if (s.bought) continue;
+      if (s.price !== null) {
+        hasSek = true;
+        sumSek += s.price * Math.max(1, s.qty || 1);
+      } else if (s.priceText && s.priceText.trim()) {
+        otherCurrencyCount++;
+      }
     }
-    return hasPrice ? sum : null;
+    return {sumSek: hasSek ? sumSek : null, otherCurrencyCount};
   }, [filtered]);
 
   return (
@@ -265,9 +271,12 @@ export function ShoppingView({
             ? ` · ${counts.prio5} i 🟣 Framtid dolda`
             : ''}
         </span>
-        {unboughtTotal !== null && (
+        {totals.sumSek !== null && (
           <span className="font-medium text-slate-300">
-            Summa kvar: {formatPrice(unboughtTotal)}
+            Summa kvar: {formatPrice(totals.sumSek)}
+            {totals.otherCurrencyCount > 0
+              ? ` (+ ${totals.otherCurrencyCount} i annan valuta)`
+              : ''}
           </span>
         )}
       </div>
@@ -278,8 +287,7 @@ export function ShoppingView({
           {filtered.map((item) => {
             const prio = getPriorityMeta(item.priority);
             const safeUrl = sanitizeExternalUrl(item.url);
-            const lineTotal =
-              item.price !== null ? item.price * Math.max(1, item.qty || 1) : null;
+            const priceDisplay = displayShoppingPrice(item);
 
             return (
               <article
@@ -310,11 +318,11 @@ export function ShoppingView({
                         <span className="font-medium text-slate-200">{item.qty} st</span>
                       </>
                     )}
-                    {lineTotal !== null && (
+                    {priceDisplay && (
                       <>
                         <span aria-hidden="true" className="text-slate-600">·</span>
                         <span className="font-mono font-medium text-slate-200">
-                          {formatPrice(lineTotal)}
+                          {priceDisplay}
                         </span>
                       </>
                     )}

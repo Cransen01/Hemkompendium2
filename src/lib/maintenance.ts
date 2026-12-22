@@ -110,15 +110,42 @@ export function parseTagsInput(raw: unknown): string[] {
   return [];
 }
 
-export function parsePrice(raw: unknown): number | null {
+/**
+ * Extracts a numeric SEK value only when the price string is unambiguously SEK/kr.
+ * Preserves foreign currencies (£, $, €) and rough estimates as priceText only so
+ * totals are never silently corrupted by mixing currencies.
+ */
+export function parseSekPrice(raw: unknown): number | null {
   if (raw === null || raw === undefined || raw === '') return null;
-  if (typeof raw === 'number' && Number.isFinite(raw)) return raw;
-  const cleaned = String(raw)
+  if (typeof raw === 'number' && Number.isFinite(raw) && raw >= 0) return raw;
+  const text = String(raw).trim();
+  if (!text) return null;
+  // Reject foreign currencies when summing SEK
+  if (/[£$€]|usd|eur|gbp/i.test(text)) return null;
+  const cleaned = text
+    .replace(/^(fr\.?|ca\.?|~)\s*/i, '')
     .replace(/\s+/g, '')
-    .replace(/kr|sek/gi, '')
+    .replace(/\/(st|pk|par|förp|set)\.?$/i, '')
+    .replace(/(kr|sek)$/i, '')
+    .replace(/^~/, '')
     .replace(',', '.');
+  if (!/^\d+(\.\d+)?$/.test(cleaned)) return null;
   const num = Number(cleaned);
   return Number.isFinite(num) && num >= 0 ? num : null;
+}
+
+export function normalizePriceFields(raw: unknown): {price: number | null; priceText: string} {
+  if (raw === null || raw === undefined || raw === '') {
+    return {price: null, priceText: ''};
+  }
+  if (typeof raw === 'number' && Number.isFinite(raw) && raw >= 0) {
+    return {price: raw, priceText: formatPrice(raw)};
+  }
+  const text = String(raw).trim();
+  return {
+    price: parseSekPrice(text),
+    priceText: text,
+  };
 }
 
 export function formatPrice(price: number | null): string {
@@ -126,6 +153,12 @@ export function formatPrice(price: number | null): string {
   return `${new Intl.NumberFormat('sv-SE', {
     maximumFractionDigits: price % 1 === 0 ? 0 : 2,
   }).format(price)} kr`;
+}
+
+export function displayShoppingPrice(item: ShoppingItem): string {
+  if (item.priceText && item.priceText.trim()) return item.priceText.trim();
+  if (item.price !== null) return formatPrice(item.price);
+  return '';
 }
 
 export function sanitizeExternalUrl(raw?: string): string | null {
@@ -171,32 +204,65 @@ export function getAutoEmoji(params: {
     .toLowerCase();
 
   if (hay.includes('latex') || params.id === 'L01') return '🖤';
-  if (hay.includes('skor') || hay.includes('läder') || hay.includes('käng')) return '🥾';
-  if (hay.includes('strykjärn') || hay.includes('kläd') || hay.includes('plagg') || hay.includes('jacka') || hay.includes('tröja')) return '👕';
+  if (hay.includes('skor') || hay.includes('läder') || hay.includes('käng') || params.id === 'P02') return '🥾';
+  if (
+    hay.includes('strykjärn') ||
+    hay.includes('kläd') ||
+    hay.includes('plagg') ||
+    hay.includes('jacka') ||
+    hay.includes('tröja') ||
+    params.id === 'P01'
+  )
+    return '👕';
+  if (hay.includes('airsoft') || hay.includes('vector') || hay.includes('tracer')) return '🎯';
+  if (hay.includes('balkong') || hay.includes('bambu') || hay.includes('trall') || hay.includes('girlang')) return '🌿';
+  if (hay.includes('jaguar') || hay.includes('bilstereo') || hay.includes('dash kit') || /\bbil\b/.test(hay)) return '🚗';
+  if (hay.includes('manga') || hay.includes('one piece') || hay.includes('box set')) return '📚';
+  if (hay.includes('lego')) return '🧱';
+  if (hay.includes('frakt') || hay.includes('wellpapp') || hay.includes('e-handelslåda')) return '📦';
+  if (hay.includes('träning') || hay.includes('gummiband')) return '💪';
+  if (hay.includes('vattenfilter')) return '💧';
   if (hay.includes('kaffe') || hay.includes('moccamaster')) return '☕';
   if (hay.includes('vattenkokare')) return '🫖';
   if (hay.includes('kyl') || hay.includes('frys')) return '🧊';
-  if (hay.includes('disk')) return '🍽️';
-  if (hay.includes('ugn') || hay.includes('mikro') || hay.includes('häll') || hay.includes('air fryer') || hay.includes('brödrost') || hay.includes('grill')) return '🍳';
+  if (hay.includes('disk') || hay.includes('bestickinsats') || hay.includes('avfall')) return '🍽️';
+  if (
+    hay.includes('ugn') ||
+    hay.includes('mikro') ||
+    hay.includes('häll') ||
+    hay.includes('air fryer') ||
+    hay.includes('brödrost') ||
+    hay.includes('grill')
+  )
+    return '🍳';
   if (hay.includes('kök')) return '🍲';
   if (hay.includes('toalett')) return '🚽';
   if (hay.includes('dusch')) return '🚿';
   if (hay.includes('badrum') || hay.includes('tvättställ')) return '🧼';
   if (hay.includes('tvätt') || hay.includes('tork')) return '🧺';
-  if (hay.includes('dammsug') || hay.includes('jet 90') || hay.includes('städ') || hay.includes('borste')) return '🧹';
-  if (hay.includes('3d') || hay.includes('bambu') || hay.includes('p1s') || hay.includes('verkstad')) return '🛠️';
-  if (hay.includes('dator') || hay.includes('pc') || hay.includes('skärm') || hay.includes('gaming')) return '🖥️';
+  if (hay.includes('dammsug') || hay.includes('jet 90') || hay.includes('städ') || hay.includes('borste') || hay.includes('ångmopp'))
+    return '🧹';
+  if (hay.includes('3d') || hay.includes('bambu lab') || hay.includes('p1s') || hay.includes('verkstad') || hay.includes('laser'))
+    return '🛠️';
+  if (hay.includes('dator') || hay.includes('pc') || hay.includes('skärm') || hay.includes('gaming') || hay.includes('luftdammare'))
+    return '🖥️';
   if (hay.includes('skrivare') || hay.includes('canon') || hay.includes('kontor')) return '🖨️';
-  if (hay.includes('terrari') || hay.includes('fogger') || hay.includes('djur')) return '🦎';
-  if (hay.includes('ps5') || hay.includes('ps3') || hay.includes('switch') || hay.includes('spel')) return '🎮';
-  if (hay.includes('skivspelare') || hay.includes('stanmore') || hay.includes('z-5500') || hay.includes('ljud') || hay.includes('headset')) return '🔊';
+  if (hay.includes('terrari') || hay.includes('gecko') || hay.includes('fogger') || hay.includes('djur')) return '🦎';
+  if (hay.includes('ps5') || hay.includes('ps3') || hay.includes('switch') || hay.includes('spel') || hay.includes('balatro'))
+    return '🎮';
+  if (hay.includes('skivspelare') || hay.includes('stanmore') || hay.includes('z-5500') || hay.includes('ljud') || hay.includes('headset'))
+    return '🔊';
   if (hay.includes('tv') || hay.includes('qled') || hay.includes('bild')) return '📺';
   if (hay.includes('mobil') || hay.includes('phone') || hay.includes('redmi') || hay.includes('laddare')) return '📱';
   if (hay.includes('elcykel') || hay.includes('cykel') || hay.includes('transport')) return '🚲';
-  if (hay.includes('proppskåp') || hay.includes('el/säkerhet') || hay.includes('vvs')) return '⚡';
-  if (hay.includes('belysning') || hay.includes('lampa') || hay.includes('spot') || hay.includes('gu10')) return '💡';
+  if (hay.includes('proppskåp') || hay.includes('proppar') || hay.includes('el/säkerhet') || hay.includes('vvs')) return '⚡';
+  if (hay.includes('belysning') || hay.includes('lampa') || hay.includes('halogen') || hay.includes('spot') || hay.includes('gu10') || hay.includes('ljusslinga'))
+    return '💡';
   if (hay.includes('smarthem') || hay.includes('hue') || hay.includes('styrbar')) return '🎛️';
   if (hay.includes('ac') || hay.includes('chillflex') || hay.includes('klimat')) return '❄️';
+  if (hay.includes('hall') || hay.includes('beslag') || hay.includes('fönster')) return '🚪';
+  if (hay.includes('garderob') || hay.includes('pax') || hay.includes('matta') || hay.includes('gardin') || hay.includes('väggpanel') || hay.includes('bänkskiva'))
+    return '🛋️';
   if (hay.includes('sovrum') || hay.includes('väckarklocka') || hay.includes('belkin')) return '🛏️';
   if (hay.includes('lägenhet') || params.id === 'H01') return '🏠';
   return '📦';
@@ -318,6 +384,7 @@ export function mergeIncomingState(
       const clean: HomeItem = {
         id,
         room: String(it.room || old?.room || 'Övrigt'),
+        tag: it.tag ? String(it.tag) : old?.tag,
         name: String(it.name),
         model: String(it.model ?? old?.model ?? ''),
         notes: String(it.notes ?? old?.notes ?? ''),
@@ -352,6 +419,7 @@ export function mergeIncomingState(
         id,
         itemId: String(tk.itemId || old?.itemId || 'H01'),
         category: String(tk.category || old?.category || 'Övrigt'),
+        tag: tk.tag ? String(tk.tag) : old?.tag,
         title: String(tk.title),
         intervalDays: safeInterval,
         lastDone: keepHistory
@@ -389,6 +457,22 @@ export function mergeIncomingState(
       const qtyNum = Number(sh.qty ?? sh.quantity ?? old?.qty ?? 1);
       const safeQty = Number.isFinite(qtyNum) && qtyNum > 0 ? Math.round(qtyNum) : 1;
 
+      // Preserve exact price text (supports SEK, kr, £, $, €, "fr. ~26 kr/st")
+      let price = old?.price ?? null;
+      let priceText = old?.priceText ?? '';
+      if (sh.priceText !== undefined) {
+        const norm = normalizePriceFields(sh.priceText);
+        priceText = norm.priceText;
+        price = norm.price;
+      } else if (sh.price !== undefined) {
+        const norm = normalizePriceFields(sh.price);
+        priceText = norm.priceText;
+        price = norm.price;
+      }
+
+      // Support both singular "note" (from Hemkompendium 2 data.json) and plural "notes"
+      const incomingNotes = sh.note !== undefined ? sh.note : sh.notes;
+
       const clean: ShoppingItem = {
         id,
         title: String(rawTitle),
@@ -396,14 +480,17 @@ export function mergeIncomingState(
         room: String(sh.room ?? sh.category ?? old?.room ?? 'Övrigt'),
         tags:
           sh.tags !== undefined ? parseTagsInput(sh.tags) : (old?.tags ?? []),
-        price:
-          sh.price !== undefined ? parsePrice(sh.price) : (old?.price ?? null),
+        price,
+        priceText: priceText || undefined,
         qty: safeQty,
         url:
           sh.url !== undefined || sh.link !== undefined
             ? String(sh.url ?? sh.link ?? '').trim() || undefined
             : old?.url,
-        notes: String(sh.notes ?? old?.notes ?? ''),
+        notes:
+          incomingNotes !== undefined
+            ? String(incomingNotes ?? '')
+            : (old?.notes ?? ''),
         image: sh.image ? String(sh.image) : old?.image,
         itemId: sh.itemId ? String(sh.itemId) : old?.itemId,
         bought: keepHistory

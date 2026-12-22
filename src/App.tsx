@@ -53,18 +53,11 @@ const NAV_ITEMS: {
 ];
 
 function getSeedState(): AppState {
-  const s = seedData as {
-    version?: number;
-    items?: HomeItem[];
-    tasks?: MaintenanceTask[];
-    shopping?: ShoppingItem[];
-  };
-  return {
-    version: s.version ?? 1,
-    items: Array.isArray(s.items) ? s.items : [],
-    tasks: Array.isArray(s.tasks) ? s.tasks : [],
-    shopping: Array.isArray(s.shopping) ? s.shopping : [],
-  };
+  return mergeIncomingState(
+    {version: 0, items: [], tasks: [], shopping: []},
+    seedData,
+    false,
+  ).nextState;
 }
 
 function loadInitialState(): AppState {
@@ -74,12 +67,16 @@ function loadInitialState(): AppState {
     if (raw) {
       const parsed = JSON.parse(raw) as Partial<AppState>;
       if (Array.isArray(parsed.items) && Array.isArray(parsed.tasks)) {
-        return {
-          version: parsed.version ?? seed.version,
+        const current: AppState = {
+          version: parsed.version ?? 1,
           items: parsed.items,
           tasks: parsed.tasks,
           shopping: Array.isArray(parsed.shopping) ? parsed.shopping : [],
         };
+        if ((current.version ?? 1) < (seed.version ?? 1) || current.shopping.length === 0) {
+          return mergeIncomingState(current, seedData, true).nextState;
+        }
+        return current;
       }
     }
   } catch {

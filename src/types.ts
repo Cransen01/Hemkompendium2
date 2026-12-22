@@ -1,6 +1,7 @@
 export interface HomeItem {
   id: string;
   room: string;
+  tag?: string;
   name: string;
   model: string;
   notes: string;
@@ -11,6 +12,7 @@ export interface MaintenanceTask {
   id: string;
   itemId: string;
   category: string;
+  tag?: string;
   title: string;
   intervalDays: number;
   lastDone: string | null;
@@ -26,6 +28,7 @@ export interface ShoppingItem {
   room: string;
   tags: string[];
   price: number | null;
+  priceText?: string;
   qty: number;
   url?: string;
   notes: string;

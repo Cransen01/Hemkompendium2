@@ -21,19 +21,34 @@ const GARMENT_FILTERS: {id: GarmentFilter; label: string}[] = [
   {id: 'latex', label: 'Latex'},
 ];
 
+function matchTagToFilter(tag?: string): GarmentFilter | null {
+  if (!tag) return null;
+  const low = tag.toLowerCase();
+  if (low.includes('latex')) return 'latex';
+  if (low.includes('skor') || low.includes('läder')) return 'skor';
+  if (low.includes('vardagsplagg') || low.includes('kläd')) return 'vardagsplagg';
+  return null;
+}
+
 function classifyGarmentItem(item: HomeItem): GarmentFilter | null {
+  const fromTag = matchTagToFilter(item.tag);
+  if (fromTag) return fromTag;
   const hay = `${item.id} ${item.room} ${item.name} ${item.model} ${item.notes}`.toLowerCase();
   if (item.id === 'L01' || hay.includes('latex')) return 'latex';
-  if (hay.includes('skor') || hay.includes('skovård') || hay.includes('läder') || hay.includes('käng')) return 'skor';
-  if (hay.includes('kläd') || hay.includes('plagg') || hay.includes('strykjärn') || hay.includes('tvätt')) return 'vardagsplagg';
+  if (item.id === 'P02' || hay.includes('skor') || hay.includes('skovård') || hay.includes('läder') || hay.includes('käng')) return 'skor';
+  if (item.id === 'P01' || hay.includes('kläd') || hay.includes('plagg') || hay.includes('strykjärn')) return 'vardagsplagg';
   return null;
 }
 
 function classifyGarmentTask(task: MaintenanceTask, item?: HomeItem): GarmentFilter | null {
+  const fromTaskTag = matchTagToFilter(task.tag);
+  if (fromTaskTag) return fromTaskTag;
+  const fromItemTag = matchTagToFilter(item?.tag);
+  if (fromItemTag) return fromItemTag;
   const hay = `${task.itemId} ${task.category} ${task.title} ${task.notes} ${item?.room || ''} ${item?.name || ''}`.toLowerCase();
   if (task.itemId === 'L01' || task.category.toLowerCase() === 'latex' || hay.includes('latex')) return 'latex';
-  if (hay.includes('skor') || hay.includes('skovård') || hay.includes('läder') || hay.includes('käng')) return 'skor';
-  if (hay.includes('kläd') || hay.includes('plagg') || hay.includes('strykjärn') || hay.includes('calc clean')) return 'vardagsplagg';
+  if (task.itemId === 'P02' || hay.includes('skor') || hay.includes('skovård') || hay.includes('läder') || hay.includes('käng')) return 'skor';
+  if (task.itemId === 'P01' || hay.includes('kläd') || hay.includes('plagg') || hay.includes('strykjärn') || hay.includes('calc clean')) return 'vardagsplagg';
   return null;
 }
 

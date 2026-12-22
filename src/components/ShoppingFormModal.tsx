@@ -3,7 +3,7 @@ import {X} from 'lucide-react';
 import type {HomeItem, ShoppingItem, ShoppingPriority} from '../types';
 import {
   SHOPPING_PRIORITIES,
-  parsePrice,
+  normalizePriceFields,
   parseTagsInput,
   sortItemsById,
 } from '../lib/maintenance';
@@ -44,7 +44,10 @@ export function ShoppingFormModal({
       setPriority(editingItem.priority);
       setRoom(editingItem.room || 'Övrigt');
       setTagsText((editingItem.tags || []).join(', '));
-      setPriceText(editingItem.price !== null ? String(editingItem.price) : '');
+      setPriceText(
+        editingItem.priceText ||
+          (editingItem.price !== null ? String(editingItem.price) : ''),
+      );
       setQty(editingItem.qty || 1);
       setUrl(editingItem.url || '');
       setImage(editingItem.image || '');
@@ -80,13 +83,15 @@ export function ShoppingFormModal({
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     if (!title.trim()) return;
+    const {price, priceText: normPriceText} = normalizePriceFields(priceText);
     onSave({
       id: editingItem?.id,
       title: title.trim(),
       priority,
       room: room.trim() || 'Övrigt',
       tags: parseTagsInput(tagsText),
-      price: parsePrice(priceText),
+      price,
+      priceText: normPriceText || undefined,
       qty: Math.max(1, Math.round(Number(qty) || 1)),
       url: url.trim() || undefined,
       image: image.trim() || undefined,
