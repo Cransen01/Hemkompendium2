@@ -149,7 +149,7 @@ export function resolveThumbnailSrc(id: string, explicitImage?: string): string 
     if (trimmed.startsWith('/images/')) return `.${trimmed}`;
     return trimmed;
   }
-  const cleanId = id.replace(/^#/, '').trim();
+  const cleanId = id.replace(/[^a-zA-Z0-9_-]/g, '').trim() || 'item';
   return `./images/${cleanId}.jpg`;
 }
 
