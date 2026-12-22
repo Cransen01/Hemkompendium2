@@ -1,4 +1,11 @@
-import type {AppState, DueInfo, HomeItem, MaintenanceTask} from '../types';
+import type {
+  AppState,
+  DueInfo,
+  HomeItem,
+  MaintenanceTask,
+  ShoppingItem,
+  ShoppingPriority,
+} from '../types';
 
 export const STORAGE_KEY = 'hemkompendium_state_v1';
 export const DAY_MS = 86_400_000;
@@ -10,6 +17,190 @@ export const INTERVAL_OPTIONS = [
   {value: 180, label: 'Halvårsvis (180 dagar)', short: '6 mån'},
   {value: 365, label: 'Årsvis (365 dagar)', short: 'År'},
 ] as const;
+
+export const SHOPPING_PRIORITIES: {
+  value: ShoppingPriority;
+  emoji: string;
+  label: string;
+  fullLabel: string;
+  textClass: string;
+  bgClass: string;
+}[] = [
+  {
+    value: 1,
+    emoji: '🔴',
+    label: 'Akut',
+    fullLabel: '1 🔴 Akut',
+    textClass: 'text-rose-400',
+    bgClass: 'border-rose-500/40 bg-rose-500/15 text-rose-200',
+  },
+  {
+    value: 2,
+    emoji: '🟠',
+    label: 'Extra pengar',
+    fullLabel: '2 🟠 Extra pengar',
+    textClass: 'text-orange-400',
+    bgClass: 'border-orange-500/40 bg-orange-500/15 text-orange-200',
+  },
+  {
+    value: 3,
+    emoji: '🟡',
+    label: 'Bra att ha',
+    fullLabel: '3 🟡 Bra att ha',
+    textClass: 'text-amber-300',
+    bgClass: 'border-amber-500/40 bg-amber-500/15 text-amber-200',
+  },
+  {
+    value: 4,
+    emoji: '🔵',
+    label: 'Want',
+    fullLabel: '4 🔵 Want',
+    textClass: 'text-sky-400',
+    bgClass: 'border-sky-500/40 bg-sky-500/15 text-sky-200',
+  },
+  {
+    value: 5,
+    emoji: '🟣',
+    label: 'Framtid',
+    fullLabel: '5 🟣 Framtid',
+    textClass: 'text-purple-400',
+    bgClass: 'border-purple-500/40 bg-purple-500/15 text-purple-200',
+  },
+];
+
+export function getPriorityMeta(priority: number) {
+  return (
+    SHOPPING_PRIORITIES.find((p) => p.value === priority) ??
+    SHOPPING_PRIORITIES[2]
+  );
+}
+
+export function normalizePriority(raw: unknown): ShoppingPriority {
+  const n = Number(raw);
+  if (n >= 1 && n <= 5) return Math.round(n) as ShoppingPriority;
+  return 3;
+}
+
+export function normalizeTag(raw: string): string {
+  const trimmed = raw.trim();
+  if (!trimmed) return '';
+  return trimmed.startsWith('#') ? trimmed : `#${trimmed}`;
+}
+
+export function parseTagsInput(raw: unknown): string[] {
+  if (Array.isArray(raw)) {
+    return Array.from(
+      new Set(
+        raw
+          .map((t) => normalizeTag(String(t)))
+          .filter(Boolean),
+      ),
+    );
+  }
+  if (typeof raw === 'string') {
+    return Array.from(
+      new Set(
+        raw
+          .split(/[,;\n]+/)
+          .map((t) => normalizeTag(t))
+          .filter(Boolean),
+      ),
+    );
+  }
+  return [];
+}
+
+export function parsePrice(raw: unknown): number | null {
+  if (raw === null || raw === undefined || raw === '') return null;
+  if (typeof raw === 'number' && Number.isFinite(raw)) return raw;
+  const cleaned = String(raw)
+    .replace(/\s+/g, '')
+    .replace(/kr|sek/gi, '')
+    .replace(',', '.');
+  const num = Number(cleaned);
+  return Number.isFinite(num) && num >= 0 ? num : null;
+}
+
+export function formatPrice(price: number | null): string {
+  if (price === null || !Number.isFinite(price)) return '';
+  return `${new Intl.NumberFormat('sv-SE', {
+    maximumFractionDigits: price % 1 === 0 ? 0 : 2,
+  }).format(price)} kr`;
+}
+
+export function sanitizeExternalUrl(raw?: string): string | null {
+  if (!raw) return null;
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+      return parsed.toString();
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+export function resolveThumbnailSrc(id: string, explicitImage?: string): string {
+  if (explicitImage && explicitImage.trim()) {
+    const trimmed = explicitImage.trim();
+    if (trimmed.startsWith('/images/')) return `.${trimmed}`;
+    return trimmed;
+  }
+  const cleanId = id.replace(/^#/, '').trim();
+  return `./images/${cleanId}.jpg`;
+}
+
+export function getAutoEmoji(params: {
+  room?: string;
+  category?: string;
+  name?: string;
+  tags?: string[];
+  id?: string;
+}): string {
+  const hay = [
+    params.room || '',
+    params.category || '',
+    params.name || '',
+    ...(params.tags || []),
+    params.id || '',
+  ]
+    .join(' ')
+    .toLowerCase();
+
+  if (hay.includes('latex') || params.id === 'L01') return '🖤';
+  if (hay.includes('skor') || hay.includes('läder') || hay.includes('käng')) return '🥾';
+  if (hay.includes('strykjärn') || hay.includes('kläd') || hay.includes('plagg') || hay.includes('jacka') || hay.includes('tröja')) return '👕';
+  if (hay.includes('kaffe') || hay.includes('moccamaster')) return '☕';
+  if (hay.includes('vattenkokare')) return '🫖';
+  if (hay.includes('kyl') || hay.includes('frys')) return '🧊';
+  if (hay.includes('disk')) return '🍽️';
+  if (hay.includes('ugn') || hay.includes('mikro') || hay.includes('häll') || hay.includes('air fryer') || hay.includes('brödrost') || hay.includes('grill')) return '🍳';
+  if (hay.includes('kök')) return '🍲';
+  if (hay.includes('toalett')) return '🚽';
+  if (hay.includes('dusch')) return '🚿';
+  if (hay.includes('badrum') || hay.includes('tvättställ')) return '🧼';
+  if (hay.includes('tvätt') || hay.includes('tork')) return '🧺';
+  if (hay.includes('dammsug') || hay.includes('jet 90') || hay.includes('städ') || hay.includes('borste')) return '🧹';
+  if (hay.includes('3d') || hay.includes('bambu') || hay.includes('p1s') || hay.includes('verkstad')) return '🛠️';
+  if (hay.includes('dator') || hay.includes('pc') || hay.includes('skärm') || hay.includes('gaming')) return '🖥️';
+  if (hay.includes('skrivare') || hay.includes('canon') || hay.includes('kontor')) return '🖨️';
+  if (hay.includes('terrari') || hay.includes('fogger') || hay.includes('djur')) return '🦎';
+  if (hay.includes('ps5') || hay.includes('ps3') || hay.includes('switch') || hay.includes('spel')) return '🎮';
+  if (hay.includes('skivspelare') || hay.includes('stanmore') || hay.includes('z-5500') || hay.includes('ljud') || hay.includes('headset')) return '🔊';
+  if (hay.includes('tv') || hay.includes('qled') || hay.includes('bild')) return '📺';
+  if (hay.includes('mobil') || hay.includes('phone') || hay.includes('redmi') || hay.includes('laddare')) return '📱';
+  if (hay.includes('elcykel') || hay.includes('cykel') || hay.includes('transport')) return '🚲';
+  if (hay.includes('proppskåp') || hay.includes('el/säkerhet') || hay.includes('vvs')) return '⚡';
+  if (hay.includes('belysning') || hay.includes('lampa') || hay.includes('spot') || hay.includes('gu10')) return '💡';
+  if (hay.includes('smarthem') || hay.includes('hue') || hay.includes('styrbar')) return '🎛️';
+  if (hay.includes('ac') || hay.includes('chillflex') || hay.includes('klimat')) return '❄️';
+  if (hay.includes('sovrum') || hay.includes('väckarklocka') || hay.includes('belkin')) return '🛏️';
+  if (hay.includes('lägenhet') || params.id === 'H01') return '🏠';
+  return '📦';
+}
 
 export function intervalLabel(days: number): string {
   const found = INTERVAL_OPTIONS.find((opt) => opt.value === days);
@@ -91,15 +282,30 @@ export function mergeIncomingState(
   current: AppState,
   incoming: unknown,
   keepHistory = true,
-): {nextState: AppState; addedItems: number; updatedItems: number; addedTasks: number; updatedTasks: number} {
+): {
+  nextState: AppState;
+  addedItems: number;
+  updatedItems: number;
+  addedTasks: number;
+  updatedTasks: number;
+  addedShopping: number;
+  updatedShopping: number;
+} {
   if (!incoming || typeof incoming !== 'object') {
     throw new Error('Ogiltigt JSON-format');
   }
-  const obj = incoming as {version?: number; items?: unknown[]; tasks?: unknown[]};
+  const obj = incoming as {
+    version?: number;
+    items?: unknown[];
+    tasks?: unknown[];
+    shopping?: unknown[];
+  };
   let addedItems = 0;
   let updatedItems = 0;
   let addedTasks = 0;
   let updatedTasks = 0;
+  let addedShopping = 0;
+  let updatedShopping = 0;
 
   const itemMap = new Map<string, HomeItem>(current.items.map((x) => [x.id, {...x}]));
   if (Array.isArray(obj.items)) {
@@ -107,24 +313,29 @@ export function mergeIncomingState(
       if (!raw || typeof raw !== 'object') continue;
       const it = raw as Partial<HomeItem>;
       if (!it.id || !it.name) continue;
+      const id = String(it.id);
+      const old = itemMap.get(id);
       const clean: HomeItem = {
-        id: String(it.id),
-        room: String(it.room || 'Övrigt'),
+        id,
+        room: String(it.room || old?.room || 'Övrigt'),
         name: String(it.name),
-        model: String(it.model || ''),
-        notes: String(it.notes || ''),
+        model: String(it.model ?? old?.model ?? ''),
+        notes: String(it.notes ?? old?.notes ?? ''),
+        image: it.image ? String(it.image) : old?.image,
       };
-      if (itemMap.has(clean.id)) {
-        itemMap.set(clean.id, {...itemMap.get(clean.id)!, ...clean});
+      if (old) {
+        itemMap.set(id, clean);
         updatedItems++;
       } else {
-        itemMap.set(clean.id, clean);
+        itemMap.set(id, clean);
         addedItems++;
       }
     }
   }
 
-  const taskMap = new Map<string, MaintenanceTask>(current.tasks.map((x) => [x.id, {...x}]));
+  const taskMap = new Map<string, MaintenanceTask>(
+    current.tasks.map((x) => [x.id, {...x}]),
+  );
   if (Array.isArray(obj.tasks)) {
     for (const raw of obj.tasks) {
       if (!raw || typeof raw !== 'object') continue;
@@ -133,14 +344,19 @@ export function mergeIncomingState(
       const id = String(tk.id);
       const old = taskMap.get(id);
       const intervalDays = Number(tk.intervalDays);
-      const safeInterval = Number.isFinite(intervalDays) && intervalDays > 0 ? Math.round(intervalDays) : 30;
+      const safeInterval =
+        Number.isFinite(intervalDays) && intervalDays > 0
+          ? Math.round(intervalDays)
+          : 30;
       const clean: MaintenanceTask = {
         id,
         itemId: String(tk.itemId || old?.itemId || 'H01'),
         category: String(tk.category || old?.category || 'Övrigt'),
         title: String(tk.title),
         intervalDays: safeInterval,
-        lastDone: keepHistory ? (old?.lastDone ?? tk.lastDone ?? null) : (tk.lastDone ?? null),
+        lastDone: keepHistory
+          ? (old?.lastDone ?? tk.lastDone ?? null)
+          : (tk.lastDone ?? null),
         notes: String(tk.notes ?? old?.notes ?? ''),
       };
       if (old) {
@@ -153,20 +369,81 @@ export function mergeIncomingState(
     }
   }
 
+  const shoppingMap = new Map<string, ShoppingItem>(
+    current.shopping.map((x) => [x.id, {...x}]),
+  );
+  if (Array.isArray(obj.shopping)) {
+    for (const raw of obj.shopping) {
+      if (!raw || typeof raw !== 'object') continue;
+      const sh = raw as Record<string, unknown>;
+      const rawTitle = sh.title ?? sh.name;
+      if (!sh.id || !rawTitle) continue;
+      const id = String(sh.id);
+      const old = shoppingMap.get(id);
+      const incomingBought =
+        typeof sh.bought === 'boolean'
+          ? sh.bought
+          : typeof sh.bought === 'string' && sh.bought.length > 0
+            ? true
+            : undefined;
+      const qtyNum = Number(sh.qty ?? sh.quantity ?? old?.qty ?? 1);
+      const safeQty = Number.isFinite(qtyNum) && qtyNum > 0 ? Math.round(qtyNum) : 1;
+
+      const clean: ShoppingItem = {
+        id,
+        title: String(rawTitle),
+        priority: normalizePriority(sh.priority ?? old?.priority ?? 3),
+        room: String(sh.room ?? sh.category ?? old?.room ?? 'Övrigt'),
+        tags:
+          sh.tags !== undefined ? parseTagsInput(sh.tags) : (old?.tags ?? []),
+        price:
+          sh.price !== undefined ? parsePrice(sh.price) : (old?.price ?? null),
+        qty: safeQty,
+        url:
+          sh.url !== undefined || sh.link !== undefined
+            ? String(sh.url ?? sh.link ?? '').trim() || undefined
+            : old?.url,
+        notes: String(sh.notes ?? old?.notes ?? ''),
+        image: sh.image ? String(sh.image) : old?.image,
+        itemId: sh.itemId ? String(sh.itemId) : old?.itemId,
+        bought: keepHistory
+          ? (old?.bought ?? incomingBought ?? false)
+          : (incomingBought ?? false),
+        boughtAt: keepHistory
+          ? (old?.boughtAt ?? (typeof sh.boughtAt === 'string' ? sh.boughtAt : null))
+          : (typeof sh.boughtAt === 'string' ? sh.boughtAt : null),
+      };
+      if (old) {
+        shoppingMap.set(id, clean);
+        updatedShopping++;
+      } else {
+        shoppingMap.set(id, clean);
+        addedShopping++;
+      }
+    }
+  }
+
   return {
     nextState: {
       version: obj.version ?? current.version ?? 1,
       items: Array.from(itemMap.values()),
       tasks: Array.from(taskMap.values()),
+      shopping: Array.from(shoppingMap.values()),
     },
     addedItems,
     updatedItems,
     addedTasks,
     updatedTasks,
+    addedShopping,
+    updatedShopping,
   };
 }
 
-export function downloadBlob(filename: string, content: string, mimeType = 'text/plain;charset=utf-8'): void {
+export function downloadBlob(
+  filename: string,
+  content: string,
+  mimeType = 'text/plain;charset=utf-8',
+): void {
   const blob = new Blob([content], {type: mimeType});
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
@@ -319,12 +596,12 @@ export async function sendWebNotification(
       if (reg) {
         await reg.showNotification('Hemkompendium', {
           body,
-          icon: '/pwa-192x192.png',
+          icon: './icon-192.png',
         });
         return {ok: true, message: 'Notis skickad.'};
       }
     }
-    new Notification('Hemkompendium', {body, icon: '/pwa-192x192.png'});
+    new Notification('Hemkompendium', {body, icon: './icon-192.png'});
     return {ok: true, message: 'Notis skickad.'};
   } catch {
     return {ok: false, message: 'Kunde inte visa notis i denna miljö.'};

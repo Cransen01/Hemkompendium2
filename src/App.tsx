@@ -5,11 +5,19 @@ import {
   Package,
   Plus,
   Settings,
-  ShieldCheck,
+  Shirt,
+  ShoppingCart,
   WifiOff,
 } from 'lucide-react';
 import seedData from './data/seedData.json';
-import type {AppState, HomeItem, MaintenanceTask, TabId, ToastMessage} from './types';
+import type {
+  AppState,
+  HomeItem,
+  MaintenanceTask,
+  ShoppingItem,
+  TabId,
+  ToastMessage,
+} from './types';
 import {
   STORAGE_KEY,
   buildIcsContent,
@@ -21,58 +29,111 @@ import {
 import {useOnlineStatus} from './hooks/useOnlineStatus';
 import {TasksView} from './components/TasksView';
 import {ItemsView} from './components/ItemsView';
-import {LatexView} from './components/LatexView';
+import {PlaggView} from './components/PlaggView';
+import {ShoppingView} from './components/ShoppingView';
 import {SettingsView} from './components/SettingsView';
 import {ItemDetailModal} from './components/ItemDetailModal';
 import {TaskFormModal} from './components/TaskFormModal';
+import {ShoppingFormModal} from './components/ShoppingFormModal';
 import {ConfirmModal} from './components/ConfirmModal';
+import {ImageLightbox} from './components/ImageLightbox';
 import {PWAInstallButton} from './components/PWAInstallButton';
 
-const NAV_ITEMS: {id: TabId; label: string; shortLabel: string; icon: typeof CheckSquare}[] = [
+const NAV_ITEMS: {
+  id: TabId;
+  label: string;
+  shortLabel: string;
+  icon: typeof CheckSquare;
+}[] = [
   {id: 'tasks', label: 'Att göra', shortLabel: 'Att göra', icon: CheckSquare},
   {id: 'items', label: 'Prylar', shortLabel: 'Prylar', icon: Package},
-  {id: 'latex', label: 'Latex', shortLabel: 'Latex', icon: ShieldCheck},
+  {id: 'garments', label: '👕 Plagg', shortLabel: 'Plagg', icon: Shirt},
+  {id: 'shopping', label: '🛒 Köpa', shortLabel: 'Köpa', icon: ShoppingCart},
   {id: 'settings', label: 'Mer & data', shortLabel: 'Mer', icon: Settings},
 ];
 
+function getSeedState(): AppState {
+  const s = seedData as {
+    version?: number;
+    items?: HomeItem[];
+    tasks?: MaintenanceTask[];
+    shopping?: ShoppingItem[];
+  };
+  return {
+    version: s.version ?? 1,
+    items: Array.isArray(s.items) ? s.items : [],
+    tasks: Array.isArray(s.tasks) ? s.tasks : [],
+    shopping: Array.isArray(s.shopping) ? s.shopping : [],
+  };
+}
+
 function loadInitialState(): AppState {
+  const seed = getSeedState();
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as Partial<AppState>;
-      if (Array.isArray(parsed.items) && Array.isArray(parsed.tasks) && parsed.tasks.length > 0) {
+      if (Array.isArray(parsed.items) && Array.isArray(parsed.tasks)) {
         return {
-          version: parsed.version ?? 1,
+          version: parsed.version ?? seed.version,
           items: parsed.items,
           tasks: parsed.tasks,
+          shopping: Array.isArray(parsed.shopping) ? parsed.shopping : [],
         };
       }
     }
   } catch {
     // Fallback to bundled seed data
   }
-  return {
-    version: seedData.version,
-    items: seedData.items as HomeItem[],
-    tasks: seedData.tasks as MaintenanceTask[],
-  };
+  return seed;
 }
 
 export default function App() {
   const [state, setState] = useState<AppState>(() => loadInitialState());
   const [activeTab, setActiveTab] = useState<TabId>('tasks');
   const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
+  const [lightboxImage, setLightboxImage] = useState<{src: string; alt: string} | null>(
+    null,
+  );
 
   const [taskModalOpen, setTaskModalOpen] = useState(false);
   const [editingTask, setEditingTask] = useState<MaintenanceTask | null>(null);
-  const [defaultTaskItemId, setDefaultTaskItemId] = useState<string | undefined>(undefined);
+  const [defaultTaskItemId, setDefaultTaskItemId] = useState<string | undefined>(
+    undefined,
+  );
 
-  const [pendingDeleteTask, setPendingDeleteTask] = useState<MaintenanceTask | null>(null);
+  const [shoppingModalOpen, setShoppingModalOpen] = useState(false);
+  const [editingShopping, setEditingShopping] = useState<ShoppingItem | null>(null);
+
+  const [pendingDeleteTask, setPendingDeleteTask] = useState<MaintenanceTask | null>(
+    null,
+  );
+  const [pendingDeleteShopping, setPendingDeleteShopping] =
+    useState<ShoppingItem | null>(null);
   const [resetConfirmOpen, setResetConfirmOpen] = useState(false);
 
   const [toast, setToast] = useState<ToastMessage | null>(null);
   const toastTimerRef = useRef<number | null>(null);
   const isOnline = useOnlineStatus();
+
+  // Read public/data.json (items, tasks, shopping) on startup and merge preserving lastDone & bought
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch('./data.json', {cache: 'no-store'});
+        if (!res.ok) return;
+        const data = await res.json();
+        if (cancelled) return;
+        setState((prev) => mergeIncomingState(prev, data, true).nextState);
+      } catch {
+        // Offline or missing — keep localStorage / bundled seed state
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     try {
@@ -86,9 +147,12 @@ export default function App() {
     (text: string, actionLabel?: string, onAction?: () => void) => {
       if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
       setToast({id: Date.now(), text, actionLabel, onAction});
-      toastTimerRef.current = window.setTimeout(() => {
-        setToast(null);
-      }, actionLabel ? 4500 : 2800);
+      toastTimerRef.current = window.setTimeout(
+        () => {
+          setToast(null);
+        },
+        actionLabel ? 4500 : 2800,
+      );
     },
     [],
   );
@@ -100,7 +164,10 @@ export default function App() {
   }, []);
 
   const selectedItem = useMemo(
-    () => (selectedItemId ? state.items.find((i) => i.id === selectedItemId) ?? null : null),
+    () =>
+      selectedItemId
+        ? state.items.find((i) => i.id === selectedItemId) ?? null
+        : null,
     [selectedItemId, state.items],
   );
 
@@ -109,27 +176,30 @@ export default function App() {
     [state.tasks],
   );
 
+  const activeShoppingCount = useMemo(
+    () => state.shopping.filter((s) => !s.bought && s.priority <= 4).length,
+    [state.shopping],
+  );
+
   const handleToggleDone = useCallback(
     (task: MaintenanceTask) => {
       const previousLastDone = task.lastDone;
       const nowIso = new Date().toISOString();
       setState((prev) => ({
         ...prev,
-        tasks: prev.tasks.map((t) => (t.id === task.id ? {...t, lastDone: nowIso} : t)),
+        tasks: prev.tasks.map((t) =>
+          t.id === task.id ? {...t, lastDone: nowIso} : t,
+        ),
       }));
-      showToast(
-        `Avbockad! Nästa om ${task.intervalDays} dagar.`,
-        'Ångra',
-        () => {
-          setState((prev) => ({
-            ...prev,
-            tasks: prev.tasks.map((t) =>
-              t.id === task.id ? {...t, lastDone: previousLastDone} : t,
-            ),
-          }));
-          setToast(null);
-        },
-      );
+      showToast(`Avbockad! Nästa om ${task.intervalDays} dagar.`, 'Ångra', () => {
+        setState((prev) => ({
+          ...prev,
+          tasks: prev.tasks.map((t) =>
+            t.id === task.id ? {...t, lastDone: previousLastDone} : t,
+          ),
+        }));
+        setToast(null);
+      });
     },
     [showToast],
   );
@@ -192,7 +262,12 @@ export default function App() {
   );
 
   const handleAddTaskQuick = useCallback(
-    (payload: {itemId: string; title: string; intervalDays: number; notes: string}) => {
+    (payload: {
+      itemId: string;
+      title: string;
+      intervalDays: number;
+      notes: string;
+    }) => {
       const item = state.items.find((i) => i.id === payload.itemId);
       const newTask: MaintenanceTask = {
         id: `t${Date.now()}`,
@@ -210,12 +285,83 @@ export default function App() {
   );
 
   const handleAddItem = useCallback(
-    (payload: {id: string; name: string; room: string; model: string; notes: string}) => {
-      setState((prev) => {
-        const res = mergeIncomingState(prev, {items: [payload]}, true);
-        return res.nextState;
-      });
+    (payload: {
+      id: string;
+      name: string;
+      room: string;
+      model: string;
+      notes: string;
+    }) => {
+      setState((prev) => mergeIncomingState(prev, {items: [payload]}, true).nextState);
       showToast(`Pryl ${payload.id} sparad.`);
+    },
+    [showToast],
+  );
+
+  const handleToggleBought = useCallback(
+    (item: ShoppingItem) => {
+      const prevBought = item.bought;
+      const prevBoughtAt = item.boughtAt ?? null;
+      const nextBought = !item.bought;
+      setState((prev) => ({
+        ...prev,
+        shopping: prev.shopping.map((s) =>
+          s.id === item.id
+            ? {
+                ...s,
+                bought: nextBought,
+                boughtAt: nextBought ? new Date().toISOString() : null,
+              }
+            : s,
+        ),
+      }));
+      showToast(
+        nextBought ? `Köpt: ${item.title}` : `Flyttad tillbaka: ${item.title}`,
+        'Ångra',
+        () => {
+          setState((prev) => ({
+            ...prev,
+            shopping: prev.shopping.map((s) =>
+              s.id === item.id
+                ? {...s, bought: prevBought, boughtAt: prevBoughtAt}
+                : s,
+            ),
+          }));
+          setToast(null);
+        },
+      );
+    },
+    [showToast],
+  );
+
+  const handleSaveShopping = useCallback(
+    (payload: Omit<ShoppingItem, 'id' | 'boughtAt'> & {id?: string}) => {
+      if (payload.id) {
+        setState((prev) => ({
+          ...prev,
+          shopping: prev.shopping.map((s) =>
+            s.id === payload.id
+              ? {
+                  ...s,
+                  ...payload,
+                  id: s.id,
+                  boughtAt: payload.bought
+                    ? (s.boughtAt ?? new Date().toISOString())
+                    : null,
+                }
+              : s,
+          ),
+        }));
+        showToast('Köp uppdaterat.');
+      } else {
+        const newItem: ShoppingItem = {
+          ...payload,
+          id: `s${Date.now()}`,
+          boughtAt: payload.bought ? new Date().toISOString() : null,
+        };
+        setState((prev) => ({...prev, shopping: [...prev.shopping, newItem]}));
+        showToast('Tillagt i Köpa.');
+      }
     },
     [showToast],
   );
@@ -234,13 +380,29 @@ export default function App() {
     });
   }, [pendingDeleteTask, showToast]);
 
+  const handleConfirmDeleteShopping = useCallback(() => {
+    if (!pendingDeleteShopping) return;
+    const deleted = pendingDeleteShopping;
+    setState((prev) => ({
+      ...prev,
+      shopping: prev.shopping.filter((s) => s.id !== deleted.id),
+    }));
+    setPendingDeleteShopping(null);
+    showToast('Köp borttaget.', 'Ångra', () => {
+      setState((prev) => ({...prev, shopping: [...prev.shopping, deleted]}));
+      setToast(null);
+    });
+  }, [pendingDeleteShopping, showToast]);
+
   const handleImportJson = useCallback(
     (raw: string) => {
       try {
         const incoming = JSON.parse(raw);
         const res = mergeIncomingState(state, incoming, true);
         setState(res.nextState);
-        showToast(`Klart: +${res.addedItems} prylar, +${res.addedTasks} uppgifter.`);
+        showToast(
+          `Klart: +${res.addedItems} prylar, +${res.addedTasks} uppgifter, +${res.addedShopping} köp.`,
+        );
       } catch (err) {
         const msg = err instanceof Error ? err.message : 'Okänt fel';
         showToast(`Fel i JSON: ${msg}`);
@@ -260,30 +422,30 @@ export default function App() {
 
   const handleReloadSeed = useCallback(async () => {
     try {
-      const res = await fetch('/data.json', {cache: 'no-store'});
+      const res = await fetch('./data.json', {cache: 'no-store'});
       if (!res.ok) throw new Error('Kunde inte läsa data.json');
       const incoming = await res.json();
       setState((prev) => mergeIncomingState(prev, incoming, true).nextState);
-      showToast('Uppdaterad från data.json (historik sparad).');
+      showToast('Uppdaterad från data.json (historik & köpta sparade).');
     } catch {
-      setState((prev) => mergeIncomingState(prev, seedData, true).nextState);
+      setState((prev) => mergeIncomingState(prev, getSeedState(), true).nextState);
       showToast('Synkade med inbyggd data.');
     }
   }, [showToast]);
 
   const handleConfirmReset = useCallback(() => {
     localStorage.removeItem(STORAGE_KEY);
-    setState({
-      version: seedData.version,
-      items: seedData.items as HomeItem[],
-      tasks: seedData.tasks as MaintenanceTask[],
-    });
+    setState(getSeedState());
     setResetConfirmOpen(false);
     showToast('Allt återställt till grunddata.');
   }, [showToast]);
 
   const handleExportIcs = useCallback(() => {
-    downloadBlob('hemkompendium-notiser.ics', buildIcsContent(state.tasks), 'text/calendar;charset=utf-8');
+    downloadBlob(
+      'hemkompendium-notiser.ics',
+      buildIcsContent(state.tasks),
+      'text/calendar;charset=utf-8',
+    );
     showToast('Kalenderfil nedladdad. Importera i mobilen.');
   }, [state.tasks, showToast]);
 
@@ -295,14 +457,20 @@ export default function App() {
     [state.tasks, showToast],
   );
 
+  const handleEnlargeImage = useCallback((src: string, alt: string) => {
+    setLightboxImage({src, alt});
+  }, []);
+
   const pageTitle =
     activeTab === 'tasks'
       ? 'Att göra'
       : activeTab === 'items'
         ? 'Prylar'
-        : activeTab === 'latex'
-          ? 'Latex'
-          : 'Mer & data';
+        : activeTab === 'garments'
+          ? 'Plagg'
+          : activeTab === 'shopping'
+            ? 'Köpa'
+            : 'Mer & data';
 
   return (
     <div className="min-h-screen bg-[#0b1120] text-[#f1f5f9]">
@@ -314,12 +482,12 @@ export default function App() {
           className="flex items-center gap-2.5 px-2 text-left"
         >
           <img
-            src="/icon.svg"
+            src="./icon.svg"
             alt="Hemkompendium"
             className="h-8 w-8 rounded-lg"
             referrerPolicy="no-referrer"
           />
-          <span className="text-[1.05rem] font-bold tracking-tight text-slate-100 whitespace-nowrap">
+          <span className="whitespace-nowrap text-[1.05rem] font-bold tracking-tight text-slate-100">
             Hemkompendium
           </span>
         </button>
@@ -341,7 +509,7 @@ export default function App() {
               >
                 <span className="flex items-center gap-2.5 whitespace-nowrap">
                   <Icon className="h-4 w-4 shrink-0" />
-                  {nav.label}
+                  {nav.shortLabel}
                 </span>
                 {nav.id === 'tasks' && overdueCount > 0 && (
                   <span className="font-mono text-xs text-rose-400 tabular-nums">
@@ -353,6 +521,11 @@ export default function App() {
                     {state.items.length}
                   </span>
                 )}
+                {nav.id === 'shopping' && activeShoppingCount > 0 && (
+                  <span className="font-mono text-xs text-sky-400 tabular-nums">
+                    {activeShoppingCount}
+                  </span>
+                )}
               </button>
             );
           })}
@@ -360,7 +533,7 @@ export default function App() {
 
         <div className="space-y-3 border-t border-[#1c2840] pt-4">
           <div className="px-2 text-xs text-slate-500 tabular-nums">
-            {state.items.length} prylar · {state.tasks.length} rutiner
+            {state.items.length} prylar · {state.tasks.length} rutiner · {state.shopping.length} köp
           </div>
           <PWAInstallButton variant="sidebar" />
         </div>
@@ -368,13 +541,13 @@ export default function App() {
 
       {/* Main Column */}
       <div className="flex min-h-screen flex-col lg:pl-60">
-        {/* Top Bar (3 zones, single row, compact) */}
+        {/* Top Bar */}
         <header className="sticky top-0 z-20 flex h-14 items-center justify-between gap-4 border-b border-[#1c2840] bg-[#0b1120]/95 px-4 backdrop-blur-md lg:h-16 lg:px-8">
           <div className="flex min-w-0 items-center gap-2.5">
-            <span className="truncate text-base font-bold tracking-tight text-slate-100 whitespace-nowrap lg:hidden">
+            <span className="truncate whitespace-nowrap text-base font-bold tracking-tight text-slate-100 lg:hidden">
               Hemkompendium
             </span>
-            <h1 className="hidden truncate text-lg font-semibold tracking-tight text-slate-100 whitespace-nowrap lg:block">
+            <h1 className="hidden truncate whitespace-nowrap text-lg font-semibold tracking-tight text-slate-100 lg:block">
               {pageTitle}
             </h1>
           </div>
@@ -389,14 +562,28 @@ export default function App() {
             >
               <Bell className="h-4 w-4" />
             </button>
-            <button
-              type="button"
-              onClick={() => handleOpenAddTask()}
-              className="inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-lg bg-[#0ea5e9] px-3.5 text-sm font-semibold text-[#04121f] transition-colors hover:bg-[#38bdf8]"
-            >
-              <Plus className="h-4 w-4 stroke-[2.5]" />
-              <span>Ny uppgift</span>
-            </button>
+            {activeTab === 'shopping' ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setEditingShopping(null);
+                  setShoppingModalOpen(true);
+                }}
+                className="inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-lg bg-[#0ea5e9] px-3.5 text-sm font-semibold text-[#04121f] transition-colors hover:bg-[#38bdf8]"
+              >
+                <Plus className="h-4 w-4 stroke-[2.5]" />
+                <span>Nytt köp</span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => handleOpenAddTask()}
+                className="inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-lg bg-[#0ea5e9] px-3.5 text-sm font-semibold text-[#04121f] transition-colors hover:bg-[#38bdf8]"
+              >
+                <Plus className="h-4 w-4 stroke-[2.5]" />
+                <span>Ny uppgift</span>
+              </button>
+            )}
           </div>
         </header>
 
@@ -408,6 +595,7 @@ export default function App() {
             </h1>
             <span className="text-xs text-slate-400 tabular-nums">
               {state.items.length} prylar · {state.tasks.length} rutiner
+              {state.shopping.length > 0 ? ` · ${state.shopping.length} köp` : ''}
             </span>
           </div>
 
@@ -428,16 +616,36 @@ export default function App() {
               items={state.items}
               tasks={state.tasks}
               onSelectItem={(item) => setSelectedItemId(item.id)}
+              onEnlargeImage={handleEnlargeImage}
             />
           )}
 
-          {activeTab === 'latex' && (
-            <LatexView
+          {activeTab === 'garments' && (
+            <PlaggView
               items={state.items}
               tasks={state.tasks}
               onToggleDone={handleToggleDone}
               onEditTask={handleOpenEditTask}
               onDeleteTask={(task) => setPendingDeleteTask(task)}
+              onSelectItem={(item) => setSelectedItemId(item.id)}
+              onEnlargeImage={handleEnlargeImage}
+            />
+          )}
+
+          {activeTab === 'shopping' && (
+            <ShoppingView
+              shopping={state.shopping}
+              onToggleBought={handleToggleBought}
+              onAdd={() => {
+                setEditingShopping(null);
+                setShoppingModalOpen(true);
+              }}
+              onEdit={(item) => {
+                setEditingShopping(item);
+                setShoppingModalOpen(true);
+              }}
+              onDelete={(item) => setPendingDeleteShopping(item)}
+              onEnlargeImage={handleEnlargeImage}
             />
           )}
 
@@ -458,10 +666,10 @@ export default function App() {
         </main>
       </div>
 
-      {/* Mobile Bottom Navigation */}
+      {/* Mobile Bottom Navigation (5 tabs) */}
       <nav
         aria-label="Mobilnavigering"
-        className="fixed bottom-0 left-0 right-0 z-30 grid grid-cols-4 border-t border-[#1c2840] bg-[#0b1120]/96 px-1 pt-1 pb-safe backdrop-blur-md lg:hidden"
+        className="fixed bottom-0 left-0 right-0 z-30 grid grid-cols-5 border-t border-[#1c2840] bg-[#0b1120]/96 px-1 pt-1 pb-safe backdrop-blur-md lg:hidden"
       >
         {NAV_ITEMS.map((nav) => {
           const Icon = nav.icon;
@@ -471,7 +679,7 @@ export default function App() {
               key={nav.id}
               type="button"
               onClick={() => setActiveTab(nav.id)}
-              className={`flex min-h-[52px] flex-col items-center justify-center gap-1 rounded-lg text-[11px] font-medium transition-colors ${
+              className={`flex min-h-[52px] flex-col items-center justify-center gap-1 rounded-lg text-[10px] font-medium transition-colors sm:text-[11px] ${
                 active ? 'text-sky-400' : 'text-slate-400 hover:text-slate-200'
               }`}
             >
@@ -527,6 +735,7 @@ export default function App() {
           setSelectedItemId(null);
           handleOpenEditTask(task);
         }}
+        onEnlargeImage={handleEnlargeImage}
       />
 
       <TaskFormModal
@@ -536,6 +745,14 @@ export default function App() {
         items={state.items}
         onClose={() => setTaskModalOpen(false)}
         onSave={handleSaveTask}
+      />
+
+      <ShoppingFormModal
+        open={shoppingModalOpen}
+        editingItem={editingShopping}
+        items={state.items}
+        onClose={() => setShoppingModalOpen(false)}
+        onSave={handleSaveShopping}
       />
 
       <ConfirmModal
@@ -553,13 +770,32 @@ export default function App() {
       />
 
       <ConfirmModal
+        open={!!pendingDeleteShopping}
+        title="Ta bort köp?"
+        description={
+          pendingDeleteShopping
+            ? `Är du säker på att du vill ta bort "${pendingDeleteShopping.title}"?`
+            : ''
+        }
+        confirmLabel="Ta bort"
+        destructive
+        onConfirm={handleConfirmDeleteShopping}
+        onCancel={() => setPendingDeleteShopping(null)}
+      />
+
+      <ConfirmModal
         open={resetConfirmOpen}
         title="Nollställa allt?"
-        description="Detta rensar alla dina avbockningar, egna prylar och uppgifter och laddar om grunddata."
+        description="Detta rensar alla dina avbockningar, köpta markeringar, egna prylar, köp och uppgifter och laddar om grunddata."
         confirmLabel="Nollställ"
         destructive
         onConfirm={handleConfirmReset}
         onCancel={() => setResetConfirmOpen(false)}
+      />
+
+      <ImageLightbox
+        image={lightboxImage}
+        onClose={() => setLightboxImage(null)}
       />
     </div>
   );

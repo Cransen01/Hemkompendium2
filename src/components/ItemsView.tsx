@@ -2,14 +2,16 @@ import {useMemo, useState} from 'react';
 import {ChevronRight, Search, X} from 'lucide-react';
 import type {HomeItem, MaintenanceTask} from '../types';
 import {getDueInfo, sortItemsById} from '../lib/maintenance';
+import {Thumbnail} from './Thumbnail';
 
 interface ItemsViewProps {
   items: HomeItem[];
   tasks: MaintenanceTask[];
   onSelectItem: (item: HomeItem) => void;
+  onEnlargeImage: (src: string, alt: string) => void;
 }
 
-export function ItemsView({items, tasks, onSelectItem}: ItemsViewProps) {
+export function ItemsView({items, tasks, onSelectItem, onEnlargeImage}: ItemsViewProps) {
   const [query, setQuery] = useState('');
   const [roomFilter, setRoomFilter] = useState('Alla');
 
@@ -96,38 +98,55 @@ export function ItemsView({items, tasks, onSelectItem}: ItemsViewProps) {
           {filtered.map((item) => {
             const stat = taskStatsByItem.get(item.id) || {total: 0, overdue: 0};
             return (
-              <button
+              <div
                 key={item.id}
-                type="button"
+                role="button"
+                tabIndex={0}
                 onClick={() => onSelectItem(item)}
-                className="group flex h-full flex-col rounded-xl border border-[#1f2d47] bg-[#111a2e] p-4 text-left transition-colors duration-150 hover:border-[#2f4368] hover:bg-[#142038]"
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    onSelectItem(item);
+                  }
+                }}
+                className="group flex h-full cursor-pointer items-start gap-3.5 rounded-xl border border-[#1f2d47] bg-[#111a2e] p-3.5 text-left transition-colors duration-150 hover:border-[#2f4368] hover:bg-[#142038] focus-visible:outline-2 focus-visible:outline-sky-400"
               >
-                <div className="flex w-full items-center justify-between gap-2 text-xs tabular-nums">
-                  <span className="font-mono font-semibold text-sky-400">{item.id}</span>
-                  <div className="flex items-center gap-1.5 text-slate-400">
-                    <span>{item.room}</span>
-                    <span aria-hidden="true" className="text-slate-600">·</span>
-                    <span className={stat.overdue > 0 ? 'text-rose-400 font-medium' : ''}>
-                      {stat.total} rutin{stat.total === 1 ? '' : 'er'}
-                    </span>
-                    <ChevronRight className="h-3.5 w-3.5 text-slate-600 transition-transform group-hover:translate-x-0.5 group-hover:text-slate-300" />
+                <Thumbnail
+                  id={item.id}
+                  image={item.image}
+                  name={item.name}
+                  room={item.room}
+                  onEnlarge={onEnlargeImage}
+                />
+
+                <div className="min-w-0 flex-1">
+                  <div className="flex w-full items-center justify-between gap-2 text-xs tabular-nums">
+                    <span className="font-mono font-semibold text-sky-400">{item.id}</span>
+                    <div className="flex items-center gap-1.5 text-slate-400">
+                      <span className="truncate max-w-[90px] sm:max-w-none">{item.room}</span>
+                      <span aria-hidden="true" className="text-slate-600">·</span>
+                      <span className={stat.overdue > 0 ? 'font-medium text-rose-400' : ''}>
+                        {stat.total} rutin{stat.total === 1 ? '' : 'er'}
+                      </span>
+                      <ChevronRight className="h-3.5 w-3.5 shrink-0 text-slate-600 transition-transform group-hover:translate-x-0.5 group-hover:text-slate-300" />
+                    </div>
                   </div>
+
+                  <h3 className="mt-1 text-[0.95rem] font-semibold leading-snug text-slate-100">
+                    {item.name}
+                  </h3>
+
+                  {item.model && (
+                    <p className="mt-0.5 truncate text-xs text-slate-400">{item.model}</p>
+                  )}
+
+                  {item.notes && (
+                    <p className="mt-1.5 line-clamp-2 text-[0.82rem] leading-relaxed text-slate-300/85">
+                      {item.notes}
+                    </p>
+                  )}
                 </div>
-
-                <h3 className="mt-2 text-[0.98rem] font-semibold leading-snug text-slate-100">
-                  {item.name}
-                </h3>
-
-                {item.model && (
-                  <p className="mt-0.5 text-xs text-slate-400">{item.model}</p>
-                )}
-
-                {item.notes && (
-                  <p className="mt-2 line-clamp-2 text-[0.83rem] leading-relaxed text-slate-300/85">
-                    {item.notes}
-                  </p>
-                )}
-              </button>
+              </div>
             );
           })}
         </div>

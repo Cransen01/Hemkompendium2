@@ -259,7 +259,7 @@ export function SettingsView({
               Importera eller slå ihop JSON
             </h2>
             <p className="mt-1 text-sm text-slate-400">
-              Klistra in en JSON-snutt eller välj en fil. Tidigare avbockningar och datum behålls.
+              Klistra in en JSON-snutt eller välj en fil. Tidigare avbockningar (lastDone) och köpta (bought) behålls.
             </p>
           </div>
           <input
@@ -282,7 +282,7 @@ export function SettingsView({
         <textarea
           value={jsonText}
           onChange={(e) => setJsonText(e.target.value)}
-          placeholder='{"items":[...],"tasks":[...]}'
+          placeholder='{"items":[...],"tasks":[...],"shopping":[...]}'
           className="mt-3 min-h-[112px] w-full resize-y rounded-lg border border-[#24334f] bg-[#0b1120] p-3 font-mono text-xs leading-relaxed text-slate-100 placeholder:text-slate-600 focus:border-sky-400/70 focus:outline-none"
         />
 

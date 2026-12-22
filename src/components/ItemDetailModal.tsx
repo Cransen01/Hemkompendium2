@@ -2,6 +2,7 @@ import {useEffect} from 'react';
 import {Check, Plus, X} from 'lucide-react';
 import type {HomeItem, MaintenanceTask} from '../types';
 import {formatShortDate, getDueInfo, intervalLabel, isRecentlyDone} from '../lib/maintenance';
+import {Thumbnail} from './Thumbnail';
 
 interface ItemDetailModalProps {
   item: HomeItem | null;
@@ -10,6 +11,7 @@ interface ItemDetailModalProps {
   onToggleDone: (task: MaintenanceTask) => void;
   onAddTaskForItem: (itemId: string) => void;
   onEditTask: (task: MaintenanceTask) => void;
+  onEnlargeImage?: (src: string, alt: string) => void;
 }
 
 export function ItemDetailModal({
@@ -19,6 +21,7 @@ export function ItemDetailModal({
   onToggleDone,
   onAddTaskForItem,
   onEditTask,
+  onEnlargeImage,
 }: ItemDetailModalProps) {
   useEffect(() => {
     if (!item) return;
@@ -50,19 +53,28 @@ export function ItemDetailModal({
         <div className="mx-auto mt-2.5 h-1 w-10 rounded-full bg-slate-700 sm:hidden" />
 
         <div className="flex items-start justify-between gap-4 border-b border-[#1f2d47] px-5 py-4">
-          <div className="min-w-0">
-            <div className="flex items-center gap-2 text-xs text-slate-400">
-              <span className="font-mono font-semibold text-sky-400">{item.id}</span>
-              <span aria-hidden="true" className="text-slate-600">·</span>
-              <span>{item.room}</span>
+          <div className="flex min-w-0 items-start gap-3.5">
+            <Thumbnail
+              id={item.id}
+              image={item.image}
+              name={item.name}
+              room={item.room}
+              onEnlarge={onEnlargeImage}
+            />
+            <div className="min-w-0">
+              <div className="flex items-center gap-2 text-xs text-slate-400">
+                <span className="font-mono font-semibold text-sky-400">{item.id}</span>
+                <span aria-hidden="true" className="text-slate-600">·</span>
+                <span>{item.room}</span>
+              </div>
+              <h2
+                id="item-detail-title"
+                className="mt-1 text-lg font-semibold leading-snug text-slate-100"
+              >
+                {item.name}
+              </h2>
+              {item.model && <p className="mt-0.5 text-sm text-slate-400">{item.model}</p>}
             </div>
-            <h2
-              id="item-detail-title"
-              className="mt-1 text-lg font-semibold leading-snug text-slate-100"
-            >
-              {item.name}
-            </h2>
-            {item.model && <p className="mt-0.5 text-sm text-slate-400">{item.model}</p>}
           </div>
 
           <button

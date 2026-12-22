@@ -4,6 +4,7 @@ export interface HomeItem {
   name: string;
   model: string;
   notes: string;
+  image?: string;
 }
 
 export interface MaintenanceTask {
@@ -16,10 +17,29 @@ export interface MaintenanceTask {
   notes: string;
 }
 
+export type ShoppingPriority = 1 | 2 | 3 | 4 | 5;
+
+export interface ShoppingItem {
+  id: string;
+  title: string;
+  priority: ShoppingPriority;
+  room: string;
+  tags: string[];
+  price: number | null;
+  qty: number;
+  url?: string;
+  notes: string;
+  image?: string;
+  itemId?: string;
+  bought: boolean;
+  boughtAt?: string | null;
+}
+
 export interface AppState {
   version?: number;
   items: HomeItem[];
   tasks: MaintenanceTask[];
+  shopping: ShoppingItem[];
 }
 
 export type DueStatus = 'overdue' | 'soon' | 'ok';
@@ -31,7 +51,9 @@ export interface DueInfo {
   nextDate: Date | null;
 }
 
-export type TabId = 'tasks' | 'items' | 'latex' | 'settings';
+export type TabId = 'tasks' | 'items' | 'garments' | 'shopping' | 'settings';
+
+export type GarmentFilter = 'all' | 'vardagsplagg' | 'skor' | 'latex';
 
 export type IntervalFilter = 'all' | 'due' | '7' | '30' | '90' | '180' | '365';
 
