@@ -8,8 +8,9 @@ import requests
 from bs4 import BeautifulSoup
 from PIL import Image
 
-DATA_PATH = "public/data.json"
-IMG_DIR = "public/images"
+PUBLIC_DIR = "public"
+DATA_PATH = os.path.join(PUBLIC_DIR, "data.json")
+IMG_DIR = os.path.join(PUBLIC_DIR, "images")
 MAX_SIZE = 240
 HEADERS = {
     "User-Agent": (
@@ -68,6 +69,10 @@ def save_thumb(img_url: str, dest: str, referer: str) -> bool:
 
 
 def main():
+    if not os.path.exists(DATA_PATH):
+        print(f"Hittade inte {DATA_PATH} – avbryter.")
+        return
+
     os.makedirs(IMG_DIR, exist_ok=True)
     with open(DATA_PATH, "r", encoding="utf-8") as f:
         data = json.load(f)
@@ -78,14 +83,17 @@ def main():
 
     for sp in data.get("shopping", []):
         cur = (sp.get("image") or "").strip()
-        if cur:
-            if cur.startswith("./images/") and not os.path.exists(cur[2:]):
-                pass
-            else:
+        if cur.startswith("./images/"):
+            local_path = os.path.join(PUBLIC_DIR, cur[2:])
+            if os.path.exists(local_path) and os.path.getsize(local_path) > 500:
                 continue
+        elif cur:
+            continue
+
         url = (sp.get("url") or "").strip()
         if not url.startswith("http"):
             continue
+
         sid = safe_id(sp.get("id", ""))
         dest = os.path.join(IMG_DIR, f"{sid}.jpg")
         try:
@@ -93,7 +101,9 @@ def main():
                 sp["image"] = f"./images/{sid}.jpg"
                 changed = True
                 ok_count += 1
+                print(f"LINK {sid}: återanvände befintlig bild")
                 continue
+
             img_url, final_url = find_og_image(url)
             if img_url and save_thumb(img_url, dest, final_url):
                 sp["image"] = f"./images/{sid}.jpg"
@@ -110,6 +120,7 @@ def main():
     if changed:
         with open(DATA_PATH, "w", encoding="utf-8") as f:
             json.dump(data, f, ensure_ascii=False, indent=2)
+
     print(f"Klart! Sparade: {ok_count}, hoppade över: {skip_count}")
 
 
