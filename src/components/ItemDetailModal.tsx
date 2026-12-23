@@ -1,5 +1,5 @@
 import {useEffect} from 'react';
-import {Check, Plus, X} from 'lucide-react';
+import {BookOpen, Check, ExternalLink, Plus, X} from 'lucide-react';
 import type {HomeItem, MaintenanceTask} from '../types';
 import {formatShortDate, getDueInfo, intervalLabel, isRecentlyDone} from '../lib/maintenance';
 import {Thumbnail} from './Thumbnail';
@@ -88,6 +88,25 @@ export function ItemDetailModal({
         </div>
 
         <div className="flex-1 overflow-y-auto px-5 py-4 space-y-5">
+          {item.manualUrl && (
+            <a
+              href={item.manualUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex h-11 w-full items-center justify-between gap-3 rounded-lg border border-sky-500/30 bg-sky-500/10 px-3.5 text-sm font-semibold text-sky-300 transition-colors hover:border-sky-400/50 hover:bg-sky-500/20"
+            >
+              <span className="flex items-center gap-2.5 truncate">
+                <BookOpen className="h-4 w-4 shrink-0 text-sky-400" />
+                <span className="truncate">
+                  {item.manualUrl.toLowerCase().endsWith('.pdf')
+                    ? 'Öppna bruksanvisning (PDF)'
+                    : 'Öppna bruksanvisning & support'}
+                </span>
+              </span>
+              <ExternalLink className="h-4 w-4 shrink-0 text-sky-400/80" />
+            </a>
+          )}
+
           {item.notes && (
             <div>
               <h3 className="text-xs font-semibold text-slate-400">Notering</h3>

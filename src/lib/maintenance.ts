@@ -66,6 +66,14 @@ export const SHOPPING_PRIORITIES: {
     textClass: 'text-purple-400',
     bgClass: 'border-purple-500/40 bg-purple-500/15 text-purple-200',
   },
+  {
+    value: 6,
+    emoji: '⚪',
+    label: 'Förbrukning',
+    fullLabel: '6 ⚪ Förbrukning',
+    textClass: 'text-slate-300',
+    bgClass: 'border-slate-400/40 bg-slate-500/15 text-slate-200',
+  },
 ];
 
 export function getPriorityMeta(priority: number) {
@@ -77,7 +85,7 @@ export function getPriorityMeta(priority: number) {
 
 export function normalizePriority(raw: unknown): ShoppingPriority {
   const n = Number(raw);
-  if (n >= 1 && n <= 5) return Math.round(n) as ShoppingPriority;
+  if (n >= 1 && n <= 6) return Math.round(n) as ShoppingPriority;
   return 3;
 }
 
@@ -389,6 +397,13 @@ export function mergeIncomingState(
         model: String(it.model ?? old?.model ?? ''),
         notes: String(it.notes ?? old?.notes ?? ''),
         image: it.image ? String(it.image) : old?.image,
+        manualUrl:
+          it.manualUrl !== undefined
+            ? (() => {
+                const v = String(it.manualUrl).trim();
+                return /^(https?:\/\/|\.\/)/i.test(v) ? v : undefined;
+              })()
+            : old?.manualUrl,
       };
       if (old) {
         itemMap.set(id, clean);
@@ -508,6 +523,10 @@ export function mergeIncomingState(
         addedShopping++;
       }
     }
+  }
+
+  if ((obj.version ?? 0) >= 10 && (current.version ?? 0) < 10) {
+    shoppingMap.delete('m03');
   }
 
   return {

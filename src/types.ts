@@ -6,6 +6,7 @@ export interface HomeItem {
   model: string;
   notes: string;
   image?: string;
+  manualUrl?: string;
 }
 
 export interface MaintenanceTask {
@@ -19,7 +20,7 @@ export interface MaintenanceTask {
   notes: string;
 }
 
-export type ShoppingPriority = 1 | 2 | 3 | 4 | 5;
+export type ShoppingPriority = 1 | 2 | 3 | 4 | 5 | 6;
 
 export interface ShoppingItem {
   id: string;

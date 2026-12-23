@@ -53,10 +53,12 @@ export function ShoppingView({
   }, [shopping]);
 
   const isLatexTagActive = tagFilter.toLowerCase() === '#latex';
+  const isConsumableTagActive = tagFilter.toLowerCase() === '#förbrukning';
 
   const counts = useMemo(() => {
     let active1to4 = 0;
     let prio5 = 0;
+    let prio6 = 0;
     let bought = 0;
     for (const s of shopping) {
       if (s.bought) {
@@ -64,9 +66,10 @@ export function ShoppingView({
         continue;
       }
       if (s.priority === 5) prio5++;
+      else if (s.priority === 6) prio6++;
       else active1to4++;
     }
-    return {active1to4, prio5, bought};
+    return {active1to4, prio5, prio6, bought};
   }, [shopping]);
 
   const filtered = useMemo(() => {
@@ -75,9 +78,11 @@ export function ShoppingView({
       .filter((s) => {
         if (!showBought && s.bought) return false;
 
-        // Priority rule: hide prio 5 in Alla (1-4) unless 🟣 Framtid or #Latex tag is selected
+        // Hide prio 5 unless 🟣 Framtid or #Latex is selected;
+        // hide prio 6 unless ⚪ Förbrukning or #Förbrukning is selected
         if (priorityFilter === 'all') {
           if (s.priority === 5 && !isLatexTagActive) return false;
+          if (s.priority === 6 && !isConsumableTagActive) return false;
         } else if (s.priority !== priorityFilter) {
           return false;
         }
@@ -102,7 +107,16 @@ export function ShoppingView({
         if (a.priority !== b.priority) return a.priority - b.priority;
         return a.title.localeCompare(b.title, 'sv');
       });
-  }, [shopping, query, priorityFilter, roomFilter, tagFilter, showBought, isLatexTagActive]);
+  }, [
+    shopping,
+    query,
+    priorityFilter,
+    roomFilter,
+    tagFilter,
+    showBought,
+    isLatexTagActive,
+    isConsumableTagActive,
+  ]);
 
   const totals = useMemo(() => {
     let sumSek = 0;
@@ -123,7 +137,7 @@ export function ShoppingView({
   return (
     <div className="space-y-4">
       {/* Compact Summary Strip */}
-      <div className="grid grid-cols-3 gap-2.5 sm:gap-3.5">
+      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3">
         <button
           type="button"
           onClick={() => setPriorityFilter('all')}
@@ -146,6 +160,19 @@ export function ShoppingView({
             {counts.prio5}
           </span>
           <span className="mt-1.5 block text-xs text-slate-400">Framtid (5)</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() =>
+            setPriorityFilter(priorityFilter === 6 ? 'all' : 6)
+          }
+          className="rounded-xl border border-[#1f2d47] bg-[#111a2e] px-3 py-3 text-left transition-colors hover:border-[#2f4266] sm:px-4"
+        >
+          <span className="block font-mono text-2xl font-semibold leading-none text-slate-300 tabular-nums">
+            {counts.prio6}
+          </span>
+          <span className="mt-1.5 block text-xs text-slate-400">Förbrukning (6)</span>
         </button>
 
         <button

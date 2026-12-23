@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hemkompendium-cache-v2';
+const CACHE_NAME = 'hemkompendium-cache-v3';
 const PRECACHE_URLS = [
   './',
   './index.html',
@@ -39,6 +39,15 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
+
+  // Never cache Vite dev modules or unhashed source files
+  if (
+    url.pathname.startsWith('/src/') ||
+    url.pathname.startsWith('/@') ||
+    url.pathname.startsWith('/node_modules/')
+  ) {
+    return;
+  }
 
   // Network-first for HTML navigation and data.json so updates arrive promptly
   const isNavigation = request.mode === 'navigate';

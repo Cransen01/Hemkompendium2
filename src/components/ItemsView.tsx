@@ -1,5 +1,5 @@
 import {useMemo, useState} from 'react';
-import {ChevronRight, Search, X} from 'lucide-react';
+import {BookOpen, ChevronRight, Search, X} from 'lucide-react';
 import type {HomeItem, MaintenanceTask} from '../types';
 import {getDueInfo, sortItemsById} from '../lib/maintenance';
 import {Thumbnail} from './Thumbnail';
@@ -128,6 +128,23 @@ export function ItemsView({items, tasks, onSelectItem, onEnlargeImage}: ItemsVie
                       <span className={stat.overdue > 0 ? 'font-medium text-rose-400' : ''}>
                         {stat.total} rutin{stat.total === 1 ? '' : 'er'}
                       </span>
+                      {item.manualUrl && (
+                        <>
+                          <span aria-hidden="true" className="text-slate-600">·</span>
+                          <a
+                            href={item.manualUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            onClick={(e) => e.stopPropagation()}
+                            title="Öppna bruksanvisning"
+                            aria-label={`Öppna bruksanvisning för ${item.name}`}
+                            className="inline-flex items-center gap-1 font-medium text-sky-400 transition-colors hover:text-sky-300"
+                          >
+                            <BookOpen className="h-3.5 w-3.5" />
+                            <span>Manual</span>
+                          </a>
+                        </>
+                      )}
                       <ChevronRight className="h-3.5 w-3.5 shrink-0 text-slate-600 transition-transform group-hover:translate-x-0.5 group-hover:text-slate-300" />
                     </div>
                   </div>

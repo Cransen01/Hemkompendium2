@@ -1,5 +1,5 @@
 {
-  "version": 4,
+  "version": 11,
   "items": [
     {
       "id": "#01",
@@ -13,42 +13,48 @@
       "room": "Kök",
       "name": "Philips Blender",
       "model": "HR2094 / HR2090 (750 W)",
-      "notes": "Glaskanna 1,5 L. Löstagbar knivenhet/packning."
+      "notes": "Glaskanna 1,5 L. Löstagbar knivenhet/packning.",
+      "manualUrl": "https://www.philips.com.hk/c-p/HR2094_00/aluminium-collection-blender/support"
     },
     {
       "id": "#03",
       "room": "Kök",
       "name": "Moccamaster",
       "model": "KBG Select",
-      "notes": "1,25 L, kopparelement 1520 W. Fyll aldrig med kaffekannan."
+      "notes": "1,25 L, kopparelement 1520 W. Fyll aldrig med kaffekannan.",
+      "manualUrl": "https://www.manua.ls/technivorm-moccamaster-kbg-select/manual"
     },
     {
       "id": "#04",
       "room": "Kök",
       "name": "Tower Slow Cooker",
       "model": "Cavaletto-serien",
-      "notes": "Low/High/Warm (max 4 h). Keramikgryta tål ej termisk chock."
+      "notes": "Low/High/Warm (max 4 h). Keramikgryta tål ej termisk chock.",
+      "manualUrl": "https://www.manuals.co.uk/tower-cavaletto-t16042/manual"
     },
     {
       "id": "#05",
       "room": "Kök",
       "name": "Clas Ohlson Air Fryer",
       "model": "44-4412 (DF7005F-GS, 1300 W)",
-      "notes": "Täck aldrig ovansidan."
+      "notes": "Täck aldrig ovansidan.",
+      "manualUrl": "https://www.manualslib.com/products/Clas-Ohlson-Df7005f-Gs-2242846.html"
     },
     {
       "id": "#06",
       "room": "Kök",
       "name": "Electrolux Inbyggnadsmikro",
-      "model": "PNC saknas",
-      "notes": "Håll glimmerplattan på höger innervägg ren och torr."
+      "model": "EMS2685X (PNC 947 608 232)",
+      "notes": "Håll glimmerplattan på höger innervägg ren och torr. Type: VSGF EU, S/N: 64100438, 900 W mikro / 1000 W grill (2,35 kW, 16 A).",
+      "manualUrl": "https://www.manua.ls/electrolux/ems2685x/manual"
     },
     {
       "id": "#07",
       "room": "Kök",
       "name": "Electrolux Selection Ugn",
-      "model": "PNC saknas",
-      "notes": "50–275 °C. Ställ klockan efter strömavbrott."
+      "model": "EOB5625X (PNC 944 182 754)",
+      "notes": "50–275 °C. Ställ klockan efter strömavbrott. Typ: 91 ACH 08 KC, S/N: 62751530, 3,5 kW. Sök PNC 944 182 754 i Electrolux-portalen.",
+      "manualUrl": "https://www.electrolux.com/support/user-manuals/"
     },
     {
       "id": "#08",
@@ -61,15 +67,16 @@
       "id": "#09",
       "room": "Kök",
       "name": "Electrolux Glaskeramikhäll",
-      "model": "PNC saknas",
-      "notes": "Strålningsvärme, dubbel + oval zon."
+      "model": "PNC saknas (glasmärkning U03)",
+      "notes": "Strålningsvärme, dubbel + oval zon. U03 är bara glasmärkning – typskylt med modell/PNC sitter på undersidan av hällen."
     },
     {
       "id": "#10",
       "room": "Kök",
       "name": "Samsung Side-by-Side Kyl/Frys",
       "model": "RS67N8211S9 (Rev. 02)",
-      "notes": "609 L, R-600a. Isbehållare: LIFT TO REMOVE. Filter DA29-10105J."
+      "notes": "609 L, R-600a. Isbehållare: LIFT TO REMOVE. Filter DA29-10105J.",
+      "manualUrl": "https://www.samsung.com/se/support/model/RS67N8211S9/"
     },
     {
       "id": "#11",
@@ -83,7 +90,8 @@
       "room": "Kök",
       "name": "Moulinex Stavmixer",
       "model": "Turbomix Plus (350 W)",
-      "notes": "Kör aldrig tom utanför bunke."
+      "notes": "Kör aldrig tom utanför bunke.",
+      "manualUrl": "https://www.manualslib.com/moulinex/turbomix.html"
     },
     {
       "id": "#13",
@@ -97,7 +105,8 @@
       "room": "Kök",
       "name": "Yonanas Dessertmaskin",
       "model": "Classic Model 901 (200 W)",
-      "notes": "Låt frukt tina 5–10 min före pressning."
+      "notes": "Låt frukt tina 5–10 min före pressning.",
+      "manualUrl": "https://www.manualslib.com/manual/123348/Yonanas-Classic.html"
     },
     {
       "id": "#15",
@@ -125,35 +134,40 @@
       "room": "Ljud",
       "name": "Marshall Stanmore II",
       "model": "Bluetooth",
-      "notes": "AUX/RCA/BT 5.0. Håll avstånd till vägg."
+      "notes": "AUX/RCA/BT 5.0. Håll avstånd till vägg.",
+      "manualUrl": "https://manuals.plus/m/930aefa0ddb91219dcf82d5221aef5a96d1b6d02c610bfc17b8ca2f0453850d2"
     },
     {
       "id": "#19",
       "room": "Ljud",
       "name": "Crosley Cruiser Skivspelare",
       "model": "CR8005D / CR8005F",
-      "notes": "NP6-nål. Kan kopplas via RCA till Stanmore II."
+      "notes": "NP6-nål. Kan kopplas via RCA till Stanmore II.",
+      "manualUrl": "https://www.manualslib.com/manual/1592750/Crosley-Cr8005D.html"
     },
     {
       "id": "#20",
       "room": "Ljud",
       "name": "Logitech Z-5500 Digital",
       "model": "5.1 THX Control Pod",
-      "notes": "Vardagsrum. Använd ej vanlig VGA-kabel."
+      "notes": "Vardagsrum. Använd ej vanlig VGA-kabel.",
+      "manualUrl": "https://www.manualslib.com/manual/3022129/Logitech-Z-5500.html"
     },
     {
       "id": "#21",
       "room": "Spel",
       "name": "Sony PS3 Slim",
       "model": "CECH-2000/2500/3000",
-      "notes": "5 sek strömknapp = bildreset."
+      "notes": "5 sek strömknapp = bildreset.",
+      "manualUrl": "https://manuals.playstation.net/document/"
     },
     {
       "id": "#22",
       "room": "Ljud/Spel",
       "name": "Sony Pulse Elite Headset",
       "model": "CECHYA-0086",
-      "notes": "2,4 GHz USB-dongel, BassImpact."
+      "notes": "2,4 GHz USB-dongel, BassImpact.",
+      "manualUrl": "https://www.manualslib.com/manual/1000676/Sony-PlayStation-Cechya-0086.html"
     },
     {
       "id": "#23",
@@ -167,63 +181,70 @@
       "room": "Spel",
       "name": "Sony PS5 Original",
       "model": "CFI-1000/1100/1200",
-      "notes": "VIKTIGT: Skåplucka alltid öppen vid spel!"
+      "notes": "VIKTIGT: Skåplucka alltid öppen vid spel!",
+      "manualUrl": "https://manuals.playstation.net/document/en/ps5/index.html"
     },
     {
       "id": "#25",
       "room": "Spel",
       "name": "Nintendo Switch",
       "model": "Standard (HAC-001)",
-      "notes": "Använd original-USB-C i dockan."
+      "notes": "Använd original-USB-C i dockan.",
+      "manualUrl": "https://support.nintendo.com"
     },
     {
       "id": "#26",
       "room": "Bild",
-      "name": "Samsung 75\" QLED 4K TV",
-      "model": "Modell i Support-meny",
-      "notes": "Ingen spray direkt på skärm."
+      "name": "Samsung 75\" Q65A QLED 4K TV",
+      "model": "QE75Q65AAUXXC",
+      "notes": "Ingen spray direkt på skärm. S/N: 0HET3HKRB00131B, Programversion: T-NKLADEUC-2301.1 (BT-S), Statuskod: 30501_AE6_IM15, Sub-micom: T-NKLINTV-1008.",
+      "manualUrl": "https://www.samsung.com/se/support/model/qe75q65aauxxc/"
     },
     {
       "id": "#27",
       "room": "Badrum",
       "name": "Gustavsberg Nautic Toalett",
       "model": "1500/5500-serien",
-      "notes": "Duo-spolning. Undvik klorin i cistern."
+      "notes": "Duo-spolning. Undvik klorin i cistern.",
+      "manualUrl": "https://www.bruksanvisni.ng/gustavsberg/nautic-1500/bruksanvisning"
     },
     {
       "id": "#28",
       "room": "Badrum",
       "name": "Tvättställ + Blandare",
-      "model": "Lyftbar bottenventil",
+      "model": "IKEA (modell okänd), lyftbar bottenventil",
       "notes": "Milt medel på svart skål."
     },
     {
       "id": "#29",
       "room": "Badrum",
       "name": "Takdusch + Termostatblandare",
-      "model": "Märke saknas",
+      "model": "IKEA (modell okänd)",
       "notes": "Skållningsskydd + backventiler."
     },
     {
       "id": "#30",
       "room": "Tvätt",
       "name": "Hisense Tvätt/Tork",
-      "model": "Pure Steam / PureJet 10/6 kg",
-      "notes": "Max 6 kg vid torkning!"
+      "model": "WDQY1014EVJM (10/6 kg, Pure Steam/PureJet)",
+      "notes": "Max 6 kg vid torkning! Variant: WDQY1014EVJM-SE (WC3J8), S/N: 1WJ100461V0WWC3J8120084, 1750 W tvätt / 1350 W tork, IPX4.",
+      "manualUrl": "https://www.manua.ls/hisense/wdqy1014evjm/manual"
     },
     {
       "id": "#31",
       "room": "Verkstad",
       "name": "Bambu Lab P1S + AMS",
       "model": "CoreXY 3D-skrivare",
-      "notes": "PLA/PETG: dörr på glänt. SMÖRJ ALDRIG kolstavar!"
+      "notes": "PLA/PETG: dörr på glänt. SMÖRJ ALDRIG kolstavar!",
+      "manualUrl": "https://wiki.bambulab.com/en/p1/manual"
     },
     {
       "id": "#32",
       "room": "Dator",
       "name": "Custom Gaming-PC",
-      "model": "R9 3900X / RX 6800 XT / X570 / 64 GB",
-      "notes": "Lian Li O11D, AIO, SteamOS."
+      "model": "R9 3900X / RX 6800 XT / Gigabyte X570 AORUS ELITE (ej WiFi) / 64 GB",
+      "notes": "Lian Li O11D, AIO, SteamOS. Manuallänk avser moderkortet (BIOS, manual, Q-Flash Plus).",
+      "manualUrl": "https://www.gigabyte.com/Motherboard/X570-AORUS-ELITE-rev-10"
     },
     {
       "id": "#33",
@@ -244,7 +265,8 @@
       "room": "Kontor",
       "name": "Canon PIXMA TS5055",
       "model": "Bläckstråleskrivare",
-      "notes": "5 patroner (PGBK + BK + C/M/Y)."
+      "notes": "5 patroner (PGBK + BK + C/M/Y).",
+      "manualUrl": "https://ij.manual.canon/ij/webmanual/Manual/All/TS5000%20series/EN/CNT/index.html"
     },
     {
       "id": "#36",
@@ -256,16 +278,18 @@
     {
       "id": "#37",
       "room": "Städ",
-      "name": "Samsung Jet 90",
-      "model": "VS20R90 + Z Station",
-      "notes": "Filter torkar alltid minst 24 h."
+      "name": "Samsung Jet 95 Complete Extra",
+      "model": "VS20C9554TK/WA (210 W sugeffekt)",
+      "notes": "Filter torkar alltid minst 24 h. (Uppdaterad från tidigare listad Jet 90.)",
+      "manualUrl": "https://www.samsung.com/se/support/model/VS20C9554TK/WA/"
     },
     {
       "id": "#38",
       "room": "Städ",
       "name": "SilverCrest Rengöringsborste",
       "model": "SRAT 4 (4 V, IPX5)",
-      "notes": "Stäng gummilock, ladda 5 V max."
+      "notes": "Stäng gummilock, ladda 5 V max.",
+      "manualUrl": "https://www.pdfmanualer.dk/silvercrest/srat-4-a1/manual"
     },
     {
       "id": "#39",
@@ -293,14 +317,15 @@
       "room": "Transport",
       "name": "Biltema Elcykel 28\"",
       "model": "8 växlar (2000043704)",
-      "notes": "Under felsökning."
+      "notes": "Under felsökning. Status: trasig just nu – väntar på multimeter för felsökning av controller."
     },
     {
       "id": "#43",
       "room": "Kök",
       "name": "Electrolux Diskmaskin",
-      "model": "ESL 4120 (45 cm, 9 kuvert)",
-      "notes": "Cancel: håll 70° + 65° samtidigt."
+      "model": "ESL4120 (PNC 911635203/01)",
+      "notes": "Cancel: håll 70° + 65° samtidigt. 45 cm, 9 kuvert. Type: 911D63-1T, S/N: 65060145, 2200 W (10 A). Sök PNC 911635203 i Electrolux-portalen.",
+      "manualUrl": "https://www.electrolux.com/support/user-manuals/"
     },
     {
       "id": "#44",
@@ -328,7 +353,8 @@
       "room": "Smarthem",
       "name": "IKEA STYRBAR Fjärrkontroll",
       "model": "E2001 (rostfritt)",
-      "notes": "2× AAA, IP44. Parning under batterilock."
+      "notes": "2× AAA, IP44. Parning under batterilock.",
+      "manualUrl": "https://manuals.plus/ikea/ikea-styrbar-e2001-remote-control-user-manual"
     },
     {
       "id": "#48",
@@ -349,21 +375,24 @@
       "room": "Klimat",
       "name": "Electrolux ChillFlex Pro AC",
       "model": "EXP26U338HW (PNC 950 010 966)",
-      "notes": "R290 (brandfarlig propan). Använd/förvara i rum > 12 m²!"
+      "notes": "R290 (brandfarlig propan). Använd/förvara i rum > 12 m²!",
+      "manualUrl": "https://www.manualslib.com/manuals/3725516/Electrolux-Exp26u338hw.html"
     },
     {
       "id": "#51",
       "room": "Sovrum",
       "name": "Belkin TrueFreedom Pro",
       "model": "WIZ006 (Qi 2×10 W)",
-      "notes": "Orange LED = fel/för tjockt skal (>3 mm)."
+      "notes": "Orange LED = fel/för tjockt skal (>3 mm).",
+      "manualUrl": "https://www.belkin.com/support"
     },
     {
       "id": "#52",
       "room": "Sovrum",
       "name": "Sonic Bomb Väckarklocka",
       "model": "SBB500ss",
-      "notes": "Testläge: Snooze+Time 3 sek (7ES7)."
+      "notes": "Testläge: Snooze+Time 3 sek (7ES7).",
+      "manualUrl": "https://www.manua.ls/sonic-alert/sbb500ss-v3/manual"
     },
     {
       "id": "#53",
@@ -378,6 +407,20 @@
       "name": "IKEA TRÅDFRI GU10 (3×3-spot)",
       "model": "LED1923R5 (WS/CWS) + LED1837R5 (WW)",
       "notes": "Ej fast väggdimmer! Kolla ev. brytare/puck med elektriker."
+    },
+    {
+      "id": "#55",
+      "room": "Dator",
+      "name": "Datastol",
+      "model": "Modell okänd",
+      "notes": "Dammsug sömmar & hjul regelbundet. Använd mjuk trasa + ljummet vatten (ev. mild såpa) på armstöd/stomme och konstläder."
+    },
+    {
+      "id": "#56",
+      "room": "Kök",
+      "name": "Vit bänkskiva (troligen marmor)",
+      "model": "Material ej bekräftat (marmor / kvarts / laminat)",
+      "notes": "SÄKER REGEL tills material är säkert: bara ljummet vatten + några droppar pH-neutralt diskmedel, torka torrt direkt. ALDRIG ättika, citron, kalkborttagning, vin eller skursvamp (fräter & repar äkta marmor). Test: äkta marmor känns kall och har unika ådror rakt igenom kanten."
     },
     {
       "id": "H01",
@@ -452,7 +495,7 @@
       "id": "t05",
       "itemId": "#37",
       "category": "Städ/AC",
-      "title": "Töm Samsung Jet 90 dammbehållare",
+      "title": "Töm Samsung Jet 95 dammbehållare",
       "intervalDays": 7,
       "lastDone": null,
       "notes": "Töm före MAX-linjen."
@@ -462,36 +505,36 @@
       "itemId": "#36",
       "category": "Djur",
       "title": "Skölj foggertank & kolla terrarier",
-      "intervalDays": 7,
+      "intervalDays": 14,
       "lastDone": null,
-      "notes": "Endast destillerat vatten. Kolla temp/hygrometer & tyg mot lampor."
+      "notes": "Fogger körs varannan vecka med vattenpump – skölj tank och kolla efter kalk/alger."
     },
     {
       "id": "t07",
       "itemId": "#31",
       "category": "Verkstad/Kontor",
       "title": "Diska Bambu P1S byggplatta",
-      "intervalDays": 7,
+      "intervalDays": 30,
       "lastDone": null,
-      "notes": "Varmt vatten + vanligt diskmedel."
+      "notes": "Printar periodvis (~1×/1–2 mån) – diska byggplattan inför längre printjobb."
     },
     {
       "id": "t08",
       "itemId": "#19",
       "category": "Ljud/Spel",
       "title": "Borsta Crosley-nål & torka skivor",
-      "intervalDays": 7,
+      "intervalDays": 180,
       "lastDone": null,
-      "notes": "Borsta nålen bakifrån→framåt."
+      "notes": "Används sällan (~var 6:e mån). Borsta försiktigt bakifrån → framåt med kolfiberborste inför spelning."
     },
     {
       "id": "t09",
       "itemId": "#40",
       "category": "Mobil/Cykel",
       "title": "Backup & batterikoll Nothing Phone (2)",
-      "intervalDays": 7,
+      "intervalDays": 30,
       "lastDone": null,
-      "notes": "Säkerhetskoll: svullnad/värme."
+      "notes": "Vardagsmobil (Redmi är backup). Kolla att molnbackup & uppdateringar ligger i fas."
     },
     {
       "id": "t10",
@@ -507,9 +550,9 @@
       "itemId": "#01",
       "category": "Kök",
       "title": "Avkalka Moulinex vattenkokare",
-      "intervalDays": 30,
+      "intervalDays": 180,
       "lastDone": null,
-      "notes": "0,5 L 8% ättika 1 h eller 25 g citronsyra 15 min."
+      "notes": "Används bara 1–2 ggr/mån – avkalka var 6:e månad (eller vid synligt kalklager)."
     },
     {
       "id": "t12",
@@ -518,16 +561,16 @@
       "title": "Torka fett från Air Fryer-element",
       "intervalDays": 30,
       "lastDone": null,
-      "notes": "Sval & urdragen."
+      "notes": "Används dagligen – diska korgen efter användning och torka fett från värmeelementet 1×/mån."
     },
     {
       "id": "t13",
       "itemId": "#15",
       "category": "Kök",
-      "title": "Töm smulbricka på brödrost",
-      "intervalDays": 30,
+      "title": "Kolla brödrost (används ej / sladd & ev. smulbricka)",
+      "intervalDays": 365,
       "lastDone": null,
-      "notes": "Urdragen."
+      "notes": "Används inte till vardags – bara snabb årlig koll av sladd/smulor."
     },
     {
       "id": "t14",
@@ -587,7 +630,7 @@
       "id": "t20",
       "itemId": "#37",
       "category": "Städ/AC",
-      "title": "Tvätta Jet 90-filter & rensa borstvals",
+      "title": "Tvätta Jet 95-filter & rensa borstvals",
       "intervalDays": 30,
       "lastDone": null,
       "notes": "Inget diskmedel. Torka filtret minst 24 h!"
@@ -615,9 +658,9 @@
       "itemId": "#31",
       "category": "Verkstad/Kontor",
       "title": "Rengör P1S kolstavar (IPA) + smörj Z",
-      "intervalDays": 30,
+      "intervalDays": 90,
       "lastDone": null,
-      "notes": "SMÖRJ ALDRIG kolstavarna!"
+      "notes": "Periodvis användning (~1×/1–2 mån) – räcker att rengöra kolstavar & smörja Z kvartalsvis."
     },
     {
       "id": "t24",
@@ -660,9 +703,9 @@
       "itemId": "#42",
       "category": "Mobil/Cykel",
       "title": "Kolla däcktryck & bromsar på elcykel",
-      "intervalDays": 30,
+      "intervalDays": 180,
       "lastDone": null,
-      "notes": "Under cykelsäsong."
+      "notes": "PAUSAD just nu (trasig – väntar på multimeter för felsökning av controller). Kolla däck/bromsar när den är lagad."
     },
     {
       "id": "t29",
@@ -741,9 +784,9 @@
       "itemId": "#31",
       "category": "Verkstad/Kontor",
       "title": "Byt P1S kolfilter & torka AMS kiselgel",
-      "intervalDays": 90,
+      "intervalDays": 180,
       "lastDone": null,
-      "notes": "Oftare om du skriver ABS/ASA."
+      "notes": "Periodvis användning – byt kolfilter och torka AMS-kiselgel var 6:e månad."
     },
     {
       "id": "t38",
@@ -770,7 +813,7 @@
       "title": "Underhållsladda elcykelbatteri (50–70%)",
       "intervalDays": 90,
       "lastDone": null,
-      "notes": "Om den står avställd."
+      "notes": "Viktigt även medan elcykeln står trasig (väntar på multimeter): håll batteriet på 50–70 % så det inte djupurladdas."
     },
     {
       "id": "t41",
@@ -1102,20 +1145,144 @@
       "intervalDays": 180,
       "lastDone": null,
       "notes": "Borsta rent, återfukta läder & kolla sulor/snören."
+    },
+    {
+      "id": "t77",
+      "itemId": "H01",
+      "category": "Badrum/Tvätt",
+      "title": "Byt & tvätta påslakan, örngott & lakan",
+      "intervalDays": 14,
+      "lastDone": null,
+      "notes": "Tvätta i 60 °C (tar bort kvalster & bakterier) utan sköljmedel. Vädra täcke och kudde samtidigt."
+    },
+    {
+      "id": "t78",
+      "itemId": "H01",
+      "category": "Badrum/Tvätt",
+      "title": "Tvätta badhanddukar, handdukar & kökshanddukar",
+      "intervalDays": 14,
+      "lastDone": null,
+      "notes": "Roterar 3 stora badhanddukar (bor själv) – kör varannan vecka i 60 °C utan sköljmedel. Byt kökshandduk oftare vid behov."
+    },
+    {
+      "id": "t79",
+      "itemId": "H01",
+      "category": "Badrum/Tvätt",
+      "title": "Vädra & tvätta filtar och plädar",
+      "intervalDays": 30,
+      "lastDone": null,
+      "notes": "Skaka och vädra ute eller i korsdrag. Kolla tvättrådslappen: fleece/bomull tål oftast 30–40 °C skontvätt; ull vädras hellre än tvättas ofta."
+    },
+    {
+      "id": "t80",
+      "itemId": "H01",
+      "category": "Badrum/Tvätt",
+      "title": "Tvätta madrasskydd, täcken & kuddar",
+      "intervalDays": 180,
+      "lastDone": null,
+      "notes": "Följ tvättrådet (oftast 40–60 °C). Torka helt torra innan de läggs tillbaka – lägg gärna tennisbollar i torktumlaren så fyllningen fluffar upp sig."
+    },
+    {
+      "id": "t81",
+      "itemId": "H01",
+      "category": "Lägenhet",
+      "title": "Fönsterrengöring (insida, utsida & karmar)",
+      "intervalDays": 180,
+      "lastDone": null,
+      "notes": "Tvätta helst i mulet väder (sol ger ränder). Ljummet vatten + några droppar diskmedel, gummiskrapa uppifrån och ner, torka kanter & karmar med mikrofiberduk."
+    },
+    {
+      "id": "t82",
+      "itemId": "H01",
+      "category": "Lägenhet",
+      "title": "Dammsug madrass & soffa",
+      "intervalDays": 90,
+      "lastDone": null,
+      "notes": "Ta sömmar och springor med möbelmunstycke. Vänd madrassen om den är vändbar så slits den jämnt."
+    },
+    {
+      "id": "t83",
+      "itemId": "H01",
+      "category": "Lägenhet",
+      "title": "Byt disktrasa & torka handtag/ljusknappar",
+      "intervalDays": 7,
+      "lastDone": null,
+      "notes": "Byt disktrasa (eller tvätta i 60 °C) och torka snabbt av dörrhandtag, ljusknappar och kyl-/fryshandtag."
+    },
+    {
+      "id": "t84",
+      "itemId": "H01",
+      "category": "Badrum/Tvätt",
+      "title": "Rengör duschens glasväggar & kakelfogar",
+      "intervalDays": 7,
+      "lastDone": null,
+      "notes": "Inga duschdraperier – tas varje vecka ihop med övriga badrummet. Använd gummiskrapa/diskmedel eller mild ättika mot kalk & tvålrester."
+    },
+    {
+      "id": "t85",
+      "itemId": "#55",
+      "category": "Dator/Gaming",
+      "title": "Dammsug & torka av datastol",
+      "intervalDays": 30,
+      "lastDone": null,
+      "notes": "Dammsug sits, rygg, sömmar och kryssfot med mjukt munstycke. Torka armstöd och ev. konstläder med lätt fuktad mikrofiberduk (ingen alkohol eller starkt rengöringsmedel)."
+    },
+    {
+      "id": "t86",
+      "itemId": "#55",
+      "category": "Dator/Gaming",
+      "title": "Rensa hjul & dra åt skruvar (datastol)",
+      "intervalDays": 180,
+      "lastDone": null,
+      "notes": "Pilla bort hår/damm ur hjulen och dra åt skruvarna under sitsen och i armstöden så stolen inte knarrar eller glappar."
+    },
+    {
+      "id": "t87",
+      "itemId": "#56",
+      "category": "Kök",
+      "title": "Torka vit bänkskiva med pH-neutralt medel",
+      "intervalDays": 7,
+      "lastDone": null,
+      "notes": "Ljummet vatten + några droppar milt/pH-neutralt diskmedel och mjuk mikrofiberduk, torka torrt direkt. Torka upp kaffe, vin, citron & tomatsås direkt. Undvik ättika, citron och grov svamp."
+    },
+    {
+      "id": "t88",
+      "itemId": "#56",
+      "category": "Kök",
+      "title": "Vattendroppstest / stenimpregnering (om äkta marmor)",
+      "intervalDays": 180,
+      "lastDone": null,
+      "notes": "Lägg några droppar vatten på skivan i 1–2 min: mörknar fläcken är det äkta porös sten som behöver stenimpregnering (skyddar mot fläckar). Pärlar sig vattnet eller är det laminat/kvarts behövs ingen impregnering."
     }
   ],
   "shopping": [
     {
+      "id": "m10",
+      "room": "Verkstad",
+      "name": "Digital multimeter (DC/AC & kontinuitet)",
+      "priority": 1,
+      "qty": 1,
+      "price": "fr. ~150–300 kr",
+      "tags": [
+        "Verktyg",
+        "El",
+        "#42"
+      ],
+      "url": "",
+      "note": "Till #42 Biltema elcykel – felsöka controller, batterispänning (DC) och kablage."
+    },
+    {
       "id": "m01",
       "room": "Kök",
       "name": "Osram Halostar Starlite 10W G4 12V (4000 h)",
-      "priority": 1,
+      "priority": 6,
       "qty": 4,
       "price": "fr. ~26 kr/st",
       "tags": [
         "Underhåll",
         "Belysning",
-        "#17"
+        "#17",
+        "Förbrukning"
       ],
       "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHOWu0q8WuWq5TUZ4ypTvKoCWueXE39qLpwWwRc2Y7oRNaGmQoZtQJKk0GoVjtfT_CHkiONI9d0WAriNnt3MDao0xGtGgQb6QjSVOCaVRGtfhWV_736714gN53FSgo0eCL9TEfuSk2n3qm47Q==",
       "note": "Till #17 Loevschall SET70-D (4× max 10 W = 40 W). 4 000 h brinntid. Montera med papper (ej fingrar)."
@@ -1124,43 +1291,30 @@
       "id": "m02",
       "room": "Kök",
       "name": "Samsung DA29-10105J Vattenfilterpatron",
-      "priority": 1,
+      "priority": 6,
       "qty": 1,
       "price": "fr. 280 kr",
       "tags": [
         "Underhåll",
         "Reservdel",
-        "#10"
+        "#10",
+        "Förbrukning"
       ],
       "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHvNvO2RXnXjw2klq_ud5aUmUhqijs-rv2nlUUNlr5yUmnXp5hMPXnumOSu8WNVZ_tWaO3vay6ZWCXmNhPU_2wVUcSRetDH5sir2viDUBzGCOprOUAdJIMDCE7DotZdaS1eJ_Y=",
       "note": "Till #10 Samsung RS67N8211S9 kyl/frys. Byts var 6:e mån."
     },
     {
-      "id": "m03",
-      "room": "Kök",
-      "name": "Glashällsskrapa (Clas Ohlson)",
-      "priority": 1,
-      "qty": 1,
-      "price": "",
-      "tags": [
-        "Underhåll",
-        "Rengöring",
-        "#09"
-      ],
-      "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQErgfBleiWxasuR7vrVz6yLnpSgmHNrAiUGjgOXTXhVBtPEGn9DmscCX4l2tSrNRAS1S_5Eg8nOFn6u-EwDpt6fiMqDwXihRFU2TPkwVBT0iZp0qycKCuaGgdP0j0EEHOZQvYaSKEEg=",
-      "note": "Till #09 Electrolux glaskeramikhäll – ta bort vit beläggning (kall häll!)."
-    },
-    {
       "id": "m04",
       "room": "Kök",
       "name": "Electrolux Vitro Care Hällrengöring M3HCC301 (300 ml)",
-      "priority": 1,
+      "priority": 6,
       "qty": 1,
       "price": "fr. 99 kr",
       "tags": [
         "Underhåll",
         "Rengöring",
-        "#09"
+        "#09",
+        "Förbrukning"
       ],
       "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFMx_4kdkH3vqSSWIepV3bmPXe8zgEhsenl62jLbAjTizKdpaKSjPUoQNcNWA7Er6Ld5VgsCQJvo4vvCUuQbkavUNBsIhEUi2rT4m_mrWCdyTXBNo9jq_Uz3x2k5t8s-vbF8Y=",
       "note": "Till #09 Electrolux-häll – polerar & skyddar glaset."
@@ -1169,13 +1323,14 @@
       "id": "m05",
       "room": "El",
       "name": "Diazed DII Reservproppar (6A, 10A, 16A 5-pack)",
-      "priority": 2,
+      "priority": 6,
       "qty": 3,
       "price": "ca 29 kr/pk",
       "tags": [
         "Underhåll",
         "Säkerhet",
-        "#23"
+        "#23",
+        "Förbrukning"
       ],
       "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEKbN4AYFJEJLVUlIop-_3fGIAscdx3mU-MS1GPz2woeD3goQFSdCmRf9bTwh9d6avx19uXfwTJdRKQZBbvIba6RkkEBiUl9zUButu8FqwF5nToNonnJsQSdGXYff5w9ZOahog5ZfY3vmY8EFN7jLKtQn7s1HJkhUt9eTNCi4_eizQ12w==",
       "note": "Till #23 Diazed proppskåp B4 (köp 6A grön, 10A röd, 16A grå – byt EJ passdelar själv).",
@@ -1185,7 +1340,7 @@
       "id": "m06",
       "room": "Djur",
       "name": "Hamron Avmineraliserat vatten 5 L (Jula)",
-      "priority": 3,
+      "priority": 6,
       "qty": 1,
       "price": "39,90 kr",
       "tags": [
@@ -1202,7 +1357,7 @@
       "id": "m07",
       "room": "Djur",
       "name": "Demineraliserat vatten 5 L (Biltema, alt.)",
-      "priority": 3,
+      "priority": 6,
       "qty": 1,
       "price": "",
       "tags": [
@@ -1366,12 +1521,13 @@
       "id": "s09",
       "room": "Kontor",
       "name": "E-handelslåda 310×230×160 mm",
-      "priority": 4,
+      "priority": 6,
       "qty": 1,
       "price": "21 kr",
       "tags": [
         "Frakt",
-        "Förpackning"
+        "Förpackning",
+        "Förbrukning"
       ],
       "url": "https://www.officedepot.se/produkter/packa-skicka/wellpapp-lador-kartonger/lador-kartonger/e-handelslada-310x230x160-mm-8564085",
       "note": "Löpande behov",
@@ -1381,12 +1537,13 @@
       "id": "s10",
       "room": "Kontor",
       "name": "E-handelslåda 213×153×109 mm",
-      "priority": 4,
+      "priority": 6,
       "qty": 10,
       "price": "13,99 kr",
       "tags": [
         "Frakt",
-        "Förpackning"
+        "Förpackning",
+        "Förbrukning"
       ],
       "url": "https://www.officedepot.se/produkter/packa-skicka/wellpapp-lador-kartonger/lador-kartonger/e-handelslada-213x153x109-mm-8564087",
       "note": "",
@@ -1396,12 +1553,13 @@
       "id": "s11",
       "room": "Kontor",
       "name": "Wellpapprulle 10 cm × 75 m",
-      "priority": 4,
+      "priority": 6,
       "qty": 1,
       "price": "98,75 kr/st",
       "tags": [
         "Frakt",
-        "Förpackning"
+        "Förpackning",
+        "Förbrukning"
       ],
       "url": "https://www.officedepot.se/produkter/packa-skicka/omslag-stotdampning/stotdampning/wellpapprulle-10-cm-x-75-meter-2580490",
       "note": "",
@@ -1569,13 +1727,14 @@
       "id": "s23",
       "room": "Kök",
       "name": "Halogen G4 12V 8W (10W) 2-pack",
-      "priority": 4,
+      "priority": 6,
       "qty": 2,
       "price": "39,00 SEK",
       "tags": [
         "Belysning",
         "#17",
-        "Budget"
+        "Budget",
+        "Förbrukning"
       ],
       "url": "https://www.lampbutiken.se/halogen-g4-12v-8w-10w-2-pack/product_details.php/products_id/17280",
       "note": "Billigare alt. till #17 Loevschall SET70-D (2000 h). Se m01 för 4000 h Osram!"
@@ -1629,13 +1788,14 @@
       "id": "s27",
       "room": "Kök",
       "name": "Halogen GU4 MR11 12V 16W (20W)",
-      "priority": 1,
+      "priority": 6,
       "qty": 2,
       "price": "49,00 SEK",
       "tags": [
         "Underhåll",
         "Belysning",
-        "#08"
+        "#08",
+        "Förbrukning"
       ],
       "url": "https://www.lampbutiken.se/halogen-gu4-mr11-12v-16w-20w-/product_details.php/products_id/16626",
       "note": "Rätt lampa till #08 Tovenco TVC-FL01 (max 20 W) – fixar LED-flimret!"
